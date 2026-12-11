@@ -23,12 +23,25 @@ RSpec.describe "API v1 Marketplace Flows", type: :request do
   end
 
   describe "Public metadata & job search" do
-    it "returns platform metadata and occupation counts" do
+    it "returns Japanese-localized metadata by default and supports X-Locale switching (en / jp / jn)" do
       get "/api/v1/meta"
       expect(response).to have_http_status(:ok)
       body = JSON.parse(response.body)
+      expect(body["locale"]).to eq("ja")
       expect(body.dig("stats", "total_published_jobs")).to eq(1)
       expect(body["occupations"].first["slug"]).to eq("nurse")
+      expect(body["occupations"].first["name"]).to eq("看護師")
+      expect(body["prefectures"].first).to include("value" => "Tokyo", "label" => "東京都")
+
+      get "/api/v1/meta", headers: { "X-Locale" => "en" }
+      expect(response).to have_http_status(:ok)
+      en_body = JSON.parse(response.body)
+      expect(en_body["locale"]).to eq("en")
+      expect(en_body["occupations"].first["name"]).to eq("Registered Nurse (RN)")
+      expect(en_body["prefectures"].first).to include("value" => "Tokyo", "label" => "Tokyo")
+
+      get "/api/v1/meta", headers: { "X-Locale" => "jp" }
+      expect(JSON.parse(response.body)["locale"]).to eq("ja")
     end
 
     it "returns paginated published jobs and match score for logged-in seekers" do
@@ -38,6 +51,7 @@ RSpec.describe "API v1 Marketplace Flows", type: :request do
       body = JSON.parse(response.body)
       expect(body["jobs"].size).to eq(1)
       expect(body["jobs"].first["match_score"]).to eq(100)
+      expect(body["jobs"].first["match_reasons"]).to include("ご希望の職種に一致")
     end
   end
 

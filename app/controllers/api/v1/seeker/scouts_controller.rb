@@ -23,14 +23,14 @@ module Api
               conversation_id: result.conversation.id
             }
           else
-            render json: { error: "Unable to accept scout", details: result.errors }, status: :unprocessable_entity
+            render json: { error: I18n.t("medlink.errors.scout_accept_failed"), details: result.errors }, status: :unprocessable_entity
           end
         end
 
         def decline
           scout = current_user.received_scouts.find(params[:id])
           unless scout.status == "sent"
-            return render json: { error: "Scout has already been responded to" }, status: :unprocessable_entity
+            return render json: { error: I18n.t("medlink.errors.scout_already_responded") }, status: :unprocessable_entity
           end
 
           scout.update!(status: "declined", responded_at: Time.current)

@@ -2,10 +2,12 @@ import { useEffect, useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { api, ApiError } from "@/api/client";
 import { useAuth } from "@/context/AuthContext";
+import { useI18n } from "@/context/I18nContext";
 import type { Facility } from "@/types/models";
 
 export function EmployerFacilityPage() {
   const { meta, refreshSession } = useAuth();
+  const { t } = useI18n();
   const [facility, setFacility] = useState<Facility | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -41,7 +43,10 @@ export function EmployerFacilityPage() {
         city: facility.city,
         address_line: facility.address_line,
         nearest_station: facility.nearest_station,
-        bed_count: facility.bed_count !== null && facility.bed_count !== undefined ? Number(facility.bed_count) : null,
+        bed_count:
+          facility.bed_count !== null && facility.bed_count !== undefined
+            ? Number(facility.bed_count)
+            : null,
         staff_count: facility.staff_count ? Number(facility.staff_count) : null,
         website_url: facility.website_url,
         description: facility.description,
@@ -50,7 +55,7 @@ export function EmployerFacilityPage() {
       setSavedToast(true);
       await refreshSession();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Failed to save facility");
+      setError(err instanceof ApiError ? err.message : t("employerFacility.saveFailed"));
     } finally {
       setSaving(false);
     }
@@ -58,15 +63,13 @@ export function EmployerFacilityPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
-      <h1 className="text-2xl font-extrabold text-slate-900">Medical Facility Profile</h1>
-      <p className="mt-1 text-sm text-slate-600">
-        Displayed alongside all of your job postings and scout invitations.
-      </p>
+      <h1 className="text-2xl font-extrabold text-slate-900">{t("employerFacility.title")}</h1>
+      <p className="mt-1 text-sm text-slate-600">{t("employerFacility.subtitle")}</p>
 
       {savedToast && (
         <div className="mt-4 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">
           <CheckCircle2 className="h-4 w-4" />
-          Facility profile updated!
+          {t("employerFacility.savedToast")}
         </div>
       )}
 
@@ -81,7 +84,9 @@ export function EmployerFacilityPage() {
         className="mt-6 space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs"
       >
         <div>
-          <label className="block text-sm font-semibold text-slate-700">Facility Name</label>
+          <label className="block text-sm font-semibold text-slate-700">
+            {t("employerFacility.name")}
+          </label>
           <input
             type="text"
             required
@@ -93,7 +98,9 @@ export function EmployerFacilityPage() {
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label className="block text-sm font-semibold text-slate-700">Facility Type</label>
+            <label className="block text-sm font-semibold text-slate-700">
+              {t("employerFacility.facilityType")}
+            </label>
             <select
               value={facility.facility_type}
               onChange={(e) => setFacility({ ...facility, facility_type: e.target.value })}
@@ -107,15 +114,17 @@ export function EmployerFacilityPage() {
             </select>
           </div>
           <div>
-            <label className="block text-sm font-semibold text-slate-700">Prefecture</label>
+            <label className="block text-sm font-semibold text-slate-700">
+              {t("employerFacility.prefecture")}
+            </label>
             <select
               value={facility.prefecture}
               onChange={(e) => setFacility({ ...facility, prefecture: e.target.value })}
               className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
             >
               {meta?.prefectures.map((p) => (
-                <option key={p} value={p}>
-                  {p}
+                <option key={p.value} value={p.value}>
+                  {p.label}
                 </option>
               ))}
             </select>
@@ -124,7 +133,9 @@ export function EmployerFacilityPage() {
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label className="block text-sm font-semibold text-slate-700">City / Ward</label>
+            <label className="block text-sm font-semibold text-slate-700">
+              {t("employerFacility.city")}
+            </label>
             <input
               type="text"
               required
@@ -134,7 +145,9 @@ export function EmployerFacilityPage() {
             />
           </div>
           <div>
-            <label className="block text-sm font-semibold text-slate-700">Nearest Station</label>
+            <label className="block text-sm font-semibold text-slate-700">
+              {t("employerFacility.nearestStation")}
+            </label>
             <input
               type="text"
               value={facility.nearest_station || ""}
@@ -145,7 +158,9 @@ export function EmployerFacilityPage() {
         </div>
 
         <div>
-          <label className="block text-sm font-semibold text-slate-700">Street Address</label>
+          <label className="block text-sm font-semibold text-slate-700">
+            {t("employerFacility.addressLine")}
+          </label>
           <input
             type="text"
             value={facility.address_line || ""}
@@ -156,7 +171,9 @@ export function EmployerFacilityPage() {
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label className="block text-sm font-semibold text-slate-700">Bed Count</label>
+            <label className="block text-sm font-semibold text-slate-700">
+              {t("employerFacility.bedCount")}
+            </label>
             <input
               type="number"
               min={0}
@@ -171,7 +188,9 @@ export function EmployerFacilityPage() {
             />
           </div>
           <div>
-            <label className="block text-sm font-semibold text-slate-700">Staff Count</label>
+            <label className="block text-sm font-semibold text-slate-700">
+              {t("employerFacility.staffCount")}
+            </label>
             <input
               type="number"
               min={1}
@@ -189,7 +208,7 @@ export function EmployerFacilityPage() {
 
         <div>
           <label className="block text-sm font-semibold text-slate-700">
-            Facility Description
+            {t("employerFacility.description")}
           </label>
           <textarea
             rows={4}
@@ -205,7 +224,7 @@ export function EmployerFacilityPage() {
             disabled={saving}
             className="rounded-xl bg-emerald-600 px-6 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-60"
           >
-            {saving ? "Saving..." : "Save Facility Profile"}
+            {saving ? t("employerFacility.saving") : t("employerFacility.saveButton")}
           </button>
         </div>
       </form>

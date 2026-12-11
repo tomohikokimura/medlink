@@ -1,31 +1,98 @@
-# Files in the config/locales directory are used for internationalization and
-# are automatically loaded by Rails. If you want to use locales other than
-# English, add the necessary files in this directory.
-#
-# To use the locales, use `I18n.t`:
-#
-#     I18n.t "hello"
-#
-# In views, this is aliased to just `t`:
-#
-#     <%= t("hello") %>
-#
-# To use a different locale, set it with `I18n.locale`:
-#
-#     I18n.locale = :es
-#
-# This would use the information in config/locales/es.yml.
-#
-# To learn more about the API, please read the Rails Internationalization guide
-# at https://guides.rubyonrails.org/i18n.html.
-#
-# Be aware that YAML interprets the following case-insensitive strings as
-# booleans: `true`, `false`, `on`, `off`, `yes`, `no`. Therefore, these strings
-# must be quoted to be interpreted as strings. For example:
-#
-#     en:
-#       "yes": yup
-#       enabled: "ON"
-
 en:
-  hello: "Hello world"
+  medlink:
+    errors:
+      auth_required: Authentication required
+      seeker_required: Job seeker account required
+      employer_required: Employer account required
+      invalid_credentials: Invalid email or password
+      not_found: Resource not found
+      validation_failed: Validation failed
+      salary_range_invalid: must be greater than or equal to minimum salary
+      already_applied: has already been applied to
+      already_scouted: has already been scouted for this job posting
+      scout_already_responded: Scout has already been responded to
+      withdraw_only: Seekers can only withdraw an application
+      facility_not_found: No facility associated with account
+      apply_failed: Could not submit application
+      scout_accept_failed: Unable to accept scout
+    defaults:
+      application_message: "Hello, I have applied for the %{title} position and look forward to connecting."
+      scout_accept_cover: "Accepted scout invitation."
+      scout_accept_reply: "Thank you for the scout! I would love to learn more about this position."
+      new_facility_name: "%{name}'s Medical Facility"
+      new_facility_description: "Medical facility recruiting on MedLink."
+    match_reasons:
+      exact_occupation: "Matches your primary profession"
+      related_occupation: "Related medical specialty"
+      preferred_prefecture: "In your preferred prefecture (%{prefecture})"
+      employment_type: "Matches %{employment_type} preference"
+      salary_met: "Meets your target salary"
+      salary_close: "Close to your target salary"
+    occupations:
+      physician:
+        name: Physician / Doctor
+        description: Attending physicians, specialists, hospitalists, and outpatient clinic doctors.
+      nurse:
+        name: Registered Nurse (RN)
+        description: Ward, ICU, ER, operating room, outpatient, and home-visit nurses.
+      pharmacist:
+        name: Pharmacist
+        description: Hospital pharmacists, dispensing pharmacy specialists, and clinical pharmacology.
+      dentist:
+        name: Dentist
+        description: General dentistry, orthodontics, oral surgery, and pediatric dentistry.
+      dental_hygienist:
+        name: Dental Hygienist
+        description: Preventive oral care, periodontal maintenance, and patient hygiene education.
+      physical_therapist:
+        name: Physical Therapist (PT)
+        description: Orthopedic, neurological, cardiopulmonary, and sports rehabilitation.
+      occupational_therapist:
+        name: Occupational Therapist (OT)
+        description: ADL recovery, cognitive rehabilitation, and community reintegration.
+      clinical_lab_tech:
+        name: Clinical Lab Technician
+        description: Hematology, microbiology, pathology, and physiological diagnostics (ECG/ultrasound).
+      radiologic_tech:
+        name: Radiologic Technologist
+        description: CT, MRI, X-ray, mammography, and interventional radiology imaging.
+      care_worker:
+        name: Certified Care Worker
+        description: Elderly care, assisted living support, and multidisciplinary long-term care.
+    prefectures:
+      Tokyo: Tokyo
+      Kanagawa: Kanagawa
+      Osaka: Osaka
+      Aichi: Aichi
+      Fukuoka: Fukuoka
+      Hokkaido: Hokkaido
+      Kyoto: Kyoto
+      Hyogo: Hyogo
+      Chiba: Chiba
+      Saitama: Saitama
+      Miyagi: Miyagi
+      Hiroshima: Hiroshima
+    facility_types:
+      hospital: General / Acute Hospital
+      clinic: Outpatient Clinic
+      pharmacy: Dispensing Pharmacy
+      dental_clinic: Dental Clinic
+      care_facility: Long-Term Care Facility
+      home_nursing: Home-Visit Nursing Station
+      rehab_center: Rehabilitation Center
+    employment_types:
+      full_time: Full-Time
+      part_time: Part-Time
+      contract: Contract
+      locum: Locum / Spot
+    feature_tags:
+      weekends_off: Weekends & Holidays Off
+      near_station: ≤ 5 min from Station
+      no_night_shift: No Night Shifts
+      return_welcome: Return-to-Work Welcome
+      no_experience_ok: New Grads / No Exp OK
+      childcare_support: Childcare Support
+      housing_allowance: Housing Allowance
+      high_salary: High Compensation
+      training_support: CME / Training Support
+      relocation_support: Relocation Assistance

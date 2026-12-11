@@ -16,21 +16,27 @@ import {
 } from "lucide-react";
 import { api, ApiError } from "@/api/client";
 import { useAuth } from "@/context/AuthContext";
+import { useI18n } from "@/context/I18nContext";
 import type { JobPosting } from "@/types/models";
 import { formatSalaryRange, formatShortDate } from "@/utils/format";
 
 export function JobDetailPage() {
   const { id } = useParams();
   const { user, refreshSession } = useAuth();
+  const { locale, t } = useI18n();
   const navigate = useNavigate();
 
   const [job, setJob] = useState<JobPosting | null>(null);
   const [loading, setLoading] = useState(true);
   const [showApplyModal, setShowApplyModal] = useState(false);
   const [coverMessage, setCoverMessage] = useState("");
-  const [desiredStartDate, setDesiredStartDate] = useState("Within 1 month");
+  const [desiredStartDate, setDesiredStartDate] = useState("");
   const [applying, setApplying] = useState(false);
   const [applyError, setApplyError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setDesiredStartDate(t("availability.within_1m"));
+  }, [locale, t]);
 
   useEffect(() => {
     if (!id) return;
@@ -40,7 +46,7 @@ export function JobDetailPage() {
       .then((res) => setJob(res.job))
       .catch(console.error)
       .finally(() => setLoading(false));
-  }, [id, user?.id]);
+  }, [id, user?.id, locale]);
 
   const handleToggleSave = async () => {
     if (!job) return;
@@ -77,8 +83,8 @@ export function JobDetailPage() {
     } catch (err) {
       setApplyError(
         err instanceof ApiError
-          ? err.details.join(", ") || err.message
-          : "Could not submit application"
+          ? err.details.join(" / ") || err.message
+          : t("jobDetail.applyError")
       );
     } finally {
       setApplying(false);
@@ -96,13 +102,15 @@ export function JobDetailPage() {
   if (!job) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 text-center">
-        <h1 className="text-xl font-bold text-slate-900">Job posting not found</h1>
+        <h1 className="text-xl font-bold text-slate-900">{t("jobDetail.notFound")}</h1>
         <Link to="/jobs" className="mt-4 inline-block text-sm font-semibold text-emerald-700">
-          Back to all medical jobs
+          {t("jobDetail.backToAll")}
         </Link>
       </div>
     );
   }
+
+  const prefDisplay = job.prefecture_label || job.prefecture;
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
@@ -111,7 +119,7 @@ export function JobDetailPage() {
         className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-emerald-700"
       >
         <ArrowLeft className="h-4 w-4" />
-        Back to job search
+        {t("jobDetail.backToSearch")}
       </Link>
 
       {/* Main Header Card */}
@@ -126,7 +134,7 @@ export function JobDetailPage() {
           {job.match_score !== null && (
             <span className="inline-flex items-center gap-1 rounded-md bg-teal-600 px-3 py-1 text-xs font-bold text-white">
               <Sparkles className="h-3.5 w-3.5" />
-              {job.match_score}% Profile Match
+              {t("jobDetail.profileMatch", { score: job.match_score })}
             </span>
           )}
         </div>
@@ -141,7 +149,7 @@ export function JobDetailPage() {
           </span>
           <span className="inline-flex items-center gap-1">
             <MapPin className="h-4 w-4 text-slate-400" />
-            {job.prefecture}, {job.city}
+            {locale === "ja" ? `${prefDisplay} ${job.city}` : `${prefDisplay}, ${job.city}`}
           </span>
           {job.nearest_station && (
             <span className="inline-flex items-center gap-1">
@@ -153,8 +161,8 @@ export function JobDetailPage() {
 
         {job.match_reasons.length > 0 && (
           <div className="mt-4 rounded-xl border border-teal-200 bg-teal-50/60 p-3.5">
-            <div className="text-xs font-bold uppercase tracking-wide text-teal-800">
-              Why this matches your medical profile
+            <div className="text-xs font-bold tracking-wide text-teal-800">
+              {t("jobDetail.matchReasonsTitle")}
             </div>
             <div className="mt-1.5 flex flex-wrap gap-2">
               {job.match_reasons.map((r) => (
@@ -173,15 +181,18 @@ export function JobDetailPage() {
         {/* Compensation + Action Row */}
         <div className="mt-6 flex flex-col items-start justify-between gap-4 rounded-xl bg-slate-50 p-4 sm:flex-row sm:items-center">
           <div>
-            <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-              Annual Compensation
+            <div className="text-xs font-semibold tracking-wide text-slate-500">
+              {t("jobDetail.annualComp")}
             </div>
             <div className="text-2xl font-extrabold text-emerald-700">
-              {formatSalaryRange(job.salary_min, job.salary_max)}
+              {formatSalaryRange(job.salary_min, job.salary_max, locale)}
             </div>
             <div className="text-xs text-slate-500">
-              Published {formatShortDate(job.published_at)} • {job.views_count} views •{" "}
-              {job.applications_count} applicants
+              {t("jobDetail.publishedMeta", {
+                date: formatShortDate(job.published_at, locale),
+                views: job.views_count,
+                apps: job.applications_count,
+              })}
             </div>
           </div>
 
@@ -196,8 +207,10 @@ export function JobDetailPage() {
                     : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
                 }`}
               >
-                <Bookmark className={`h-4 w-4 ${job.saved ? "fill-amber-500 text-amber-500" : ""}`} />
-                {job.saved ? "Kept" : "Keep"}
+                <Bookmark
+                  className={`h-4 w-4 ${job.saved ? "fill-amber-500 text-amber-500" : ""}`}
+                />
+                {job.saved ? t("jobCard.kept") : t("jobCard.keep")}
               </button>
 
               {job.applied ? (
@@ -206,7 +219,7 @@ export function JobDetailPage() {
                   className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-6 py-2.5 text-sm font-bold text-white sm:flex-initial"
                 >
                   <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-                  Applied — View Status
+                  {t("jobDetail.appliedViewStatus")}
                 </Link>
               ) : (
                 <button
@@ -215,7 +228,7 @@ export function JobDetailPage() {
                   className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-6 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-emerald-700 sm:flex-initial"
                 >
                   <Send className="h-4 w-4" />
-                  Apply Directly
+                  {t("jobDetail.applyDirectly")}
                 </button>
               )}
             </div>
@@ -241,36 +254,42 @@ export function JobDetailPage() {
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           <section className="rounded-2xl border border-slate-200 bg-white p-6">
-            <h2 className="text-lg font-bold text-slate-900">Role Overview</h2>
+            <h2 className="text-lg font-bold text-slate-900">{t("jobDetail.roleOverview")}</h2>
             <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-slate-700">
               {job.description}
             </p>
           </section>
 
           <section className="rounded-2xl border border-slate-200 bg-white p-6">
-            <h2 className="text-lg font-bold text-slate-900">Working Conditions & Requirements</h2>
+            <h2 className="text-lg font-bold text-slate-900">{t("jobDetail.conditionsTitle")}</h2>
             <dl className="mt-4 divide-y divide-slate-100 text-sm">
               <div className="grid grid-cols-1 gap-1 py-3 sm:grid-cols-3">
-                <dt className="font-semibold text-slate-500">Required Licenses & Experience</dt>
+                <dt className="font-semibold text-slate-500">{t("jobDetail.requirements")}</dt>
                 <dd className="text-slate-800 sm:col-span-2">
-                  {job.requirements || "Relevant national medical license required."}
+                  {job.requirements || t("jobDetail.requirementsFallback")}
                 </dd>
               </div>
               <div className="grid grid-cols-1 gap-1 py-3 sm:grid-cols-3">
                 <dt className="flex items-center gap-1.5 font-semibold text-slate-500">
-                  <Clock className="h-4 w-4" /> Working Hours
+                  <Clock className="h-4 w-4" /> {t("jobDetail.workingHours")}
                 </dt>
-                <dd className="text-slate-800 sm:col-span-2">{job.working_hours || "Negotiable"}</dd>
+                <dd className="text-slate-800 sm:col-span-2">
+                  {job.working_hours || t("jobDetail.workingHoursFallback")}
+                </dd>
               </div>
               <div className="grid grid-cols-1 gap-1 py-3 sm:grid-cols-3">
                 <dt className="flex items-center gap-1.5 font-semibold text-slate-500">
-                  <Calendar className="h-4 w-4" /> Holidays & Leave
+                  <Calendar className="h-4 w-4" /> {t("jobDetail.holidays")}
                 </dt>
-                <dd className="text-slate-800 sm:col-span-2">{job.holidays || "Per facility schedule"}</dd>
+                <dd className="text-slate-800 sm:col-span-2">
+                  {job.holidays || t("jobDetail.holidaysFallback")}
+                </dd>
               </div>
               <div className="grid grid-cols-1 gap-1 py-3 sm:grid-cols-3">
-                <dt className="font-semibold text-slate-500">Benefits & Allowances</dt>
-                <dd className="text-slate-800 sm:col-span-2">{job.benefits || "Full social insurance"}</dd>
+                <dt className="font-semibold text-slate-500">{t("jobDetail.benefits")}</dt>
+                <dd className="text-slate-800 sm:col-span-2">
+                  {job.benefits || t("jobDetail.benefitsFallback")}
+                </dd>
               </div>
             </dl>
           </section>
@@ -279,8 +298,8 @@ export function JobDetailPage() {
         {/* Facility Sidebar */}
         <aside className="space-y-4">
           <div className="rounded-2xl border border-slate-200 bg-white p-6">
-            <div className="text-xs font-bold uppercase tracking-wide text-emerald-700">
-              Hiring Medical Facility
+            <div className="text-xs font-bold tracking-wide text-emerald-700">
+              {t("jobDetail.hiringFacility")}
             </div>
             <h3 className="mt-1 text-lg font-bold text-slate-900">{job.facility.name}</h3>
             <div className="text-xs font-medium text-slate-500">
@@ -294,24 +313,31 @@ export function JobDetailPage() {
             )}
 
             <dl className="mt-4 space-y-2 border-t border-slate-100 pt-4 text-xs text-slate-600">
-              <div className="flex justify-between">
-                <dt className="font-semibold text-slate-500">Address</dt>
+              <div className="flex justify-between gap-2">
+                <dt className="font-semibold text-slate-500">{t("jobDetail.address")}</dt>
                 <dd className="text-right text-slate-800">
-                  {job.facility.address_line || `${job.facility.city}, ${job.facility.prefecture}`}
+                  {job.facility.address_line ||
+                    `${job.facility.prefecture_label || job.facility.prefecture} ${job.facility.city}`}
                 </dd>
               </div>
-              {job.facility.bed_count !== null && job.facility.bed_count !== undefined && job.facility.bed_count > 0 && (
-                <div className="flex justify-between">
-                  <dt className="font-semibold text-slate-500">Bed Count</dt>
-                  <dd className="font-semibold text-slate-800">{job.facility.bed_count} beds</dd>
-                </div>
-              )}
+              {job.facility.bed_count !== null &&
+                job.facility.bed_count !== undefined &&
+                job.facility.bed_count > 0 && (
+                  <div className="flex justify-between">
+                    <dt className="font-semibold text-slate-500">{t("jobDetail.bedCount")}</dt>
+                    <dd className="font-semibold text-slate-800">
+                      {t("jobDetail.bedsUnit", { count: job.facility.bed_count })}
+                    </dd>
+                  </div>
+                )}
               {job.facility.staff_count && (
                 <div className="flex justify-between">
                   <dt className="flex items-center gap-1 font-semibold text-slate-500">
-                    <Users className="h-3.5 w-3.5" /> Staff Size
+                    <Users className="h-3.5 w-3.5" /> {t("jobDetail.staffCount")}
                   </dt>
-                  <dd className="font-semibold text-slate-800">{job.facility.staff_count} staff</dd>
+                  <dd className="font-semibold text-slate-800">
+                    {t("jobDetail.staffUnit", { count: job.facility.staff_count })}
+                  </dd>
                 </div>
               )}
             </dl>
@@ -323,9 +349,12 @@ export function JobDetailPage() {
       {showApplyModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
           <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl">
-            <h2 className="text-xl font-bold text-slate-900">Apply to {job.facility.name}</h2>
+            <h2 className="text-xl font-bold text-slate-900">
+              {t("jobDetail.applyModalTitle", { facility: job.facility.name })}
+            </h2>
             <p className="mt-1 text-sm text-slate-600">
-              Position: <span className="font-semibold text-slate-800">{job.title}</span>
+              {t("jobDetail.applyModalRole")}
+              <span className="font-semibold text-slate-800">{job.title}</span>
             </p>
 
             {applyError && (
@@ -337,30 +366,30 @@ export function JobDetailPage() {
             <form onSubmit={handleApply} className="mt-5 space-y-4">
               <div>
                 <label className="block text-sm font-semibold text-slate-700">
-                  Desired Start Timing
+                  {t("jobDetail.desiredStart")}
                 </label>
                 <select
                   value={desiredStartDate}
                   onChange={(e) => setDesiredStartDate(e.target.value)}
                   className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
                 >
-                  <option value="Immediate">Immediate</option>
-                  <option value="Within 1 month">Within 1 month</option>
-                  <option value="Within 3 months">Within 3 months</option>
-                  <option value="Flexible / Exploring">Flexible / Exploring</option>
+                  <option value={t("availability.immediate")}>{t("availability.immediate")}</option>
+                  <option value={t("availability.within_1m")}>{t("availability.within_1m")}</option>
+                  <option value={t("availability.within_3m")}>{t("availability.within_3m")}</option>
+                  <option value={t("availability.open")}>{t("availability.open")}</option>
                 </select>
               </div>
 
               <div>
                 <label className="block text-sm font-semibold text-slate-700">
-                  Message to Recruiting Team
+                  {t("jobDetail.coverMessage")}
                 </label>
                 <textarea
                   rows={4}
                   required
                   value={coverMessage}
                   onChange={(e) => setCoverMessage(e.target.value)}
-                  placeholder="Briefly introduce your medical licenses, clinical background, and questions about the role or facility tour..."
+                  placeholder={t("jobDetail.coverPlaceholder")}
                   className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-emerald-500 focus:outline-none"
                 />
               </div>
@@ -371,7 +400,7 @@ export function JobDetailPage() {
                   onClick={() => setShowApplyModal(false)}
                   className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
                 >
-                  Cancel
+                  {t("jobDetail.cancel")}
                 </button>
                 <button
                   type="submit"
@@ -379,7 +408,7 @@ export function JobDetailPage() {
                   className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-5 py-2 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-60"
                 >
                   <Send className="h-4 w-4" />
-                  {applying ? "Submitting..." : "Submit Application"}
+                  {applying ? t("jobDetail.submitting") : t("jobDetail.submitApplication")}
                 </button>
               </div>
             </form>

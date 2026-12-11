@@ -11,16 +11,17 @@ module Api
             password: params[:password],
             password_confirmation: params[:password_confirmation] || params[:password],
             full_name: params[:full_name],
-            role: role
+            role: role,
+            locale: I18n.locale.to_s
           )
 
           if user.employer?
             user.facilities.create!(
-              name: params[:facility_name].presence || "#{user.full_name}'s Medical Facility",
+              name: params[:facility_name].presence || I18n.t("medlink.defaults.new_facility_name", name: user.full_name),
               facility_type: MedicalConstants::FACILITY_TYPES.key?(params[:facility_type]) ? params[:facility_type] : "clinic",
               prefecture: MedicalConstants::PREFECTURES.include?(params[:prefecture]) ? params[:prefecture] : "Tokyo",
-              city: params[:city].presence || "Minato-ku",
-              description: "Medical facility recruiting on MedLink."
+              city: params[:city].presence || "港区",
+              description: I18n.t("medlink.defaults.new_facility_description")
             )
           elsif user.seeker? && params[:primary_occupation_id].present?
             user.seeker_profile.update!(primary_occupation_id: params[:primary_occupation_id])

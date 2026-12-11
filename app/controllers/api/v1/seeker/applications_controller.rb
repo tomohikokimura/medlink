@@ -28,7 +28,7 @@ module Api
               conversation_id: result.conversation.id
             }, status: :created
           else
-            render json: { error: "Could not submit application", details: result.errors }, status: :unprocessable_entity
+            render json: { error: I18n.t("medlink.errors.apply_failed"), details: result.errors }, status: :unprocessable_entity
           end
         end
 
@@ -38,7 +38,7 @@ module Api
             application.update!(status: "withdrawn")
             render json: { application: ApplicationSerializer.serialize(application) }
           else
-            render json: { error: "Seekers can only withdraw an application" }, status: :unprocessable_entity
+            render json: { error: I18n.t("medlink.errors.withdraw_only") }, status: :unprocessable_entity
           end
         end
       end

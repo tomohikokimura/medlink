@@ -14,7 +14,17 @@ module Api
           @current_user = user
           render json: session_payload, status: :ok
         else
-          render json: { error: "Invalid email or password" }, status: :unauthorized
+          render json: { error: I18n.t("medlink.errors.invalid_credentials") }, status: :unauthorized
+        end
+      end
+
+      def update
+        return require_login! unless current_user
+
+        next_locale = normalize_locale(params.require(:locale)).to_s
+        current_user.update!(locale: next_locale)
+        I18n.with_locale(next_locale.to_sym) do
+          render json: session_payload, status: :ok
         end
       end
 
@@ -40,6 +50,7 @@ module Api
         {
           user: UserSerializer.serialize(current_user),
           counts: counts,
+          locale: I18n.locale.to_s,
           csrf_token: form_authenticity_token
         }
       end

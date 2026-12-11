@@ -3,12 +3,14 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Building2, UserCircle } from "lucide-react";
 import { ApiError } from "@/api/client";
 import { useAuth } from "@/context/AuthContext";
+import { useI18n } from "@/context/I18nContext";
 
 export function RegisterPage() {
   const [searchParams] = useSearchParams();
   const initialRole = searchParams.get("role") === "employer" ? "employer" : "seeker";
 
   const { register, meta } = useAuth();
+  const { t } = useI18n();
   const navigate = useNavigate();
 
   const [role, setRole] = useState<"seeker" | "employer">(initialRole);
@@ -42,9 +44,9 @@ export function RegisterPage() {
       navigate(user.role === "employer" ? "/employer/dashboard" : "/seeker/profile");
     } catch (err) {
       if (err instanceof ApiError) {
-        setError(err.details.length ? err.details.join(", ") : err.message);
+        setError(err.details.length ? err.details.join(" / ") : err.message);
       } else {
-        setError("Registration failed");
+        setError(t("auth.registrationFailed"));
       }
     } finally {
       setSubmitting(false);
@@ -54,10 +56,8 @@ export function RegisterPage() {
   return (
     <div className="mx-auto max-w-xl px-4 py-12 sm:px-6">
       <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-xs">
-        <h1 className="text-2xl font-bold text-slate-900">Create your MedLink account</h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Choose whether you are searching for a medical career or recruiting for a facility.
-        </p>
+        <h1 className="text-2xl font-bold text-slate-900">{t("auth.registerTitle")}</h1>
+        <p className="mt-1 text-sm text-slate-600">{t("auth.registerSubtitle")}</p>
 
         {/* Role Selector */}
         <div className="mt-6 grid grid-cols-2 gap-3">
@@ -71,8 +71,8 @@ export function RegisterPage() {
             }`}
           >
             <UserCircle className="h-6 w-6 text-emerald-600" />
-            <span className="text-sm font-bold">Medical Professional</span>
-            <span className="text-xs text-slate-500">Apply & receive scouts</span>
+            <span className="text-sm font-bold">{t("auth.roleSeekerTitle")}</span>
+            <span className="text-xs text-slate-500">{t("auth.roleSeekerSub")}</span>
           </button>
 
           <button
@@ -85,8 +85,8 @@ export function RegisterPage() {
             }`}
           >
             <Building2 className="h-6 w-6 text-slate-800" />
-            <span className="text-sm font-bold">Medical Facility</span>
-            <span className="text-xs text-slate-500">Post jobs & scout talent</span>
+            <span className="text-sm font-bold">{t("auth.roleEmployerTitle")}</span>
+            <span className="text-xs text-slate-500">{t("auth.roleEmployerSub")}</span>
           </button>
         </div>
 
@@ -99,20 +99,19 @@ export function RegisterPage() {
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <div>
             <label className="block text-sm font-semibold text-slate-700">
-              {role === "employer" ? "Recruiter / Contact Name" : "Full Name"}
+              {role === "employer" ? t("auth.recruiterName") : t("auth.fullName")}
             </label>
             <input
               type="text"
               required
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              placeholder={role === "employer" ? "Haruka Shimizu" : "Hana Sato"}
               className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-emerald-500 focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-slate-700">Email</label>
+            <label className="block text-sm font-semibold text-slate-700">{t("auth.email")}</label>
             <input
               type="email"
               required
@@ -124,14 +123,16 @@ export function RegisterPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-slate-700">Password</label>
+            <label className="block text-sm font-semibold text-slate-700">
+              {t("auth.password")}
+            </label>
             <input
               type="password"
               required
               minLength={6}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="At least 6 characters"
+              placeholder={t("auth.passwordMin")}
               className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-emerald-500 focus:outline-none"
             />
           </div>
@@ -139,14 +140,14 @@ export function RegisterPage() {
           {role === "seeker" ? (
             <div>
               <label className="block text-sm font-semibold text-slate-700">
-                Primary Medical Profession
+                {t("auth.primaryProfession")}
               </label>
               <select
                 value={primaryOccupationId}
                 onChange={(e) => setPrimaryOccupationId(e.target.value)}
                 className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-emerald-500 focus:outline-none"
               >
-                <option value="">Select your profession (optional)</option>
+                <option value="">{t("auth.selectProfessionOpt")}</option>
                 {meta?.occupations.map((occ) => (
                   <option key={occ.id} value={occ.id}>
                     {occ.name}
@@ -156,24 +157,26 @@ export function RegisterPage() {
             </div>
           ) : (
             <div className="space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
-              <div className="text-xs font-bold uppercase tracking-wide text-slate-500">
-                Medical Facility Details
+              <div className="text-xs font-bold tracking-wide text-slate-500">
+                {t("auth.facilitySection")}
               </div>
               <div>
-                <label className="block text-sm font-semibold text-slate-700">Facility Name</label>
+                <label className="block text-sm font-semibold text-slate-700">
+                  {t("auth.facilityName")}
+                </label>
                 <input
                   type="text"
                   required
                   value={facilityName}
                   onChange={(e) => setFacilityName(e.target.value)}
-                  placeholder="Shibuya Internal Medicine Clinic"
+                  placeholder={t("auth.facilityNamePlaceholder")}
                   className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm"
                 />
               </div>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
                   <label className="block text-sm font-semibold text-slate-700">
-                    Facility Type
+                    {t("auth.facilityType")}
                   </label>
                   <select
                     value={facilityType}
@@ -188,28 +191,32 @@ export function RegisterPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-semibold text-slate-700">Prefecture</label>
+                  <label className="block text-sm font-semibold text-slate-700">
+                    {t("auth.prefecture")}
+                  </label>
                   <select
                     value={prefecture}
                     onChange={(e) => setPrefecture(e.target.value)}
                     className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
                   >
                     {meta?.prefectures.map((p) => (
-                      <option key={p} value={p}>
-                        {p}
+                      <option key={p.value} value={p.value}>
+                        {p.label}
                       </option>
                     ))}
                   </select>
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-semibold text-slate-700">City / Ward</label>
+                <label className="block text-sm font-semibold text-slate-700">
+                  {t("auth.city")}
+                </label>
                 <input
                   type="text"
                   required
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
-                  placeholder="Shibuya-ku"
+                  placeholder={t("auth.cityPlaceholder")}
                   className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm"
                 />
               </div>
@@ -221,14 +228,14 @@ export function RegisterPage() {
             disabled={submitting}
             className="w-full rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white shadow-sm hover:bg-emerald-700 disabled:opacity-60"
           >
-            {submitting ? "Creating account..." : "Create Account"}
+            {submitting ? t("auth.creatingAccount") : t("auth.createAccountButton")}
           </button>
         </form>
 
         <p className="mt-5 text-center text-sm text-slate-600">
-          Already have an account?{" "}
+          {t("auth.alreadyHaveAccount")}{" "}
           <Link to="/login" className="font-semibold text-emerald-700 hover:underline">
-            Sign in
+            {t("auth.signInLink")}
           </Link>
         </p>
       </div>

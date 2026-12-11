@@ -5,16 +5,17 @@ module Api
         stats = PlatformStatsService.fetch
 
         render json: {
+          locale: I18n.locale.to_s,
           stats: {
             total_published_jobs: stats[:total_published_jobs],
             total_facilities: stats[:total_facilities],
             total_scoutable_professionals: stats[:total_scoutable_professionals]
           },
           occupations: stats[:occupations],
-          prefectures: MedicalConstants::PREFECTURES,
-          facility_types: MedicalConstants::FACILITY_TYPES.map { |k, v| { value: k, label: v } },
-          employment_types: MedicalConstants::EMPLOYMENT_TYPES.map { |k, v| { value: k, label: v } },
-          feature_tags: MedicalConstants::FEATURE_TAGS.map { |k, v| { value: k, label: v } },
+          prefectures: MedicalConstants.prefecture_options,
+          facility_types: MedicalConstants.facility_type_options,
+          employment_types: MedicalConstants.employment_type_options,
+          feature_tags: MedicalConstants.feature_tag_options,
           application_statuses: Application::STATUSES
         }
       end

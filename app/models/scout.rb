@@ -11,7 +11,7 @@ class Scout < ApplicationRecord
   validates :message, presence: true, length: { maximum: 2000 }
   validates :recipient_id, uniqueness: {
     scope: %i[facility_id job_posting_id],
-    message: "has already been scouted for this job posting"
+    message: ->(_obj, _data) { I18n.t("medlink.errors.already_scouted") }
   }
 
   scope :recent, -> { order(created_at: :desc) }

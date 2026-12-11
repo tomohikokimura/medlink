@@ -20,10 +20,10 @@ module Medlink
 
     config.time_zone = "Asia/Tokyo"
 
-    # Internationalization (English default; Japanese locale ready)
-    config.i18n.available_locales = %i[en ja]
-    config.i18n.default_locale = :en
-    config.i18n.fallbacks = true
+    # Internationalization (Japanese primary default; English also supported)
+    config.i18n.available_locales = %i[ja en]
+    config.i18n.default_locale = :ja
+    config.i18n.fallbacks = [ :ja, :en ]
 
     # Redis-backed background job processing via Sidekiq
     config.active_job.queue_adapter = :sidekiq

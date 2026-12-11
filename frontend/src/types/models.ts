@@ -34,13 +34,14 @@ export interface SelectOption {
 }
 
 export interface PlatformMeta {
+  locale: "ja" | "en";
   stats: {
     total_published_jobs: number;
     total_facilities: number;
     total_scoutable_professionals: number;
   };
   occupations: Occupation[];
-  prefectures: string[];
+  prefectures: SelectOption[];
   facility_types: SelectOption[];
   employment_types: SelectOption[];
   feature_tags: SelectOption[];
@@ -53,6 +54,7 @@ export interface Facility {
   facility_type: string;
   facility_type_label: string;
   prefecture: string;
+  prefecture_label?: string;
   city: string;
   address_line?: string | null;
   nearest_station?: string | null;
@@ -73,6 +75,7 @@ export interface JobPosting {
   salary_max: number | null;
   salary_unit: string;
   prefecture: string;
+  prefecture_label?: string;
   city: string;
   nearest_station: string | null;
   description: string;
@@ -135,6 +138,7 @@ export interface SeekerProfile {
   licenses: LicenseItem[];
   work_history: WorkHistoryItem[];
   preferred_prefectures: string[];
+  preferred_prefecture_labels?: string[];
   preferred_employment_types: string[];
   desired_salary_min: number | null;
   scoutable: boolean;
@@ -159,6 +163,7 @@ export interface JobApplication {
     id: number;
     title: string;
     prefecture: string;
+    prefecture_label?: string;
     city: string;
     employment_type: string;
     employment_type_label: string;
@@ -187,6 +192,7 @@ export interface Scout {
     id: number;
     title: string;
     prefecture: string;
+    prefecture_label?: string;
     city: string;
     employment_type: string;
     employment_type_label: string;

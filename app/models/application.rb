@@ -8,7 +8,7 @@ class Application < ApplicationRecord
 
   validates :status, inclusion: { in: STATUSES }
   validates :source, inclusion: { in: SOURCES }
-  validates :job_posting_id, uniqueness: { scope: :user_id, message: "has already been applied to" }
+  validates :job_posting_id, uniqueness: { scope: :user_id, message: ->(_obj, _data) { I18n.t("medlink.errors.already_applied") } }
 
   scope :recent, -> { order(created_at: :desc) }
 end

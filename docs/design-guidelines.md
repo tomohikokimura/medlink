@@ -37,8 +37,9 @@ Healthcare professionals evaluate openings primarily on five signals; every `Job
 - Status indicators (`StatusBadge`) combine color with readable text labels — never rely on color alone.
 - Loading states render structural skeleton blocks (`animate-pulse`) to avoid layout shift.
 
-## 5. Internationalization (i18n) Readiness
+## 5. Internationalization (i18n) & Japanese Primary Locale
 
-- Initial UI copy and seed data are in **English** with Japanese medical domain concepts (prefectures, JPY annual compensation, station walking distance, 7:1 nurse staffing ratios, Kaifukuki rehab).
-- Backend `config/application.rb` enables `[:en, :ja]` locales and stores `users.locale`.
-- When adding Japanese UI translations, extract strings into `frontend/src/locales/{en,ja}.json` and load `users.locale` from `AuthContext`.
+- **Primary Locale**: **Japanese (`ja`)** is the default locale across both Rails (`config.i18n.default_locale = :ja`, `users.locale` default `"ja"`) and React (`I18nContext` defaults to `"ja"`, `<html lang="ja">`).
+- **Secondary Locale**: **English (`en`)** is supported via the live header switcher (`日本語 / EN`). Locale aliases `jp` and `jn` are automatically normalized to `ja`.
+- **Canonical Codes vs. Localized Labels**: Database columns store language-neutral codes (`Tokyo`, `hospital`, `full_time`, `weekends_off`, `nurse`), while `config/locales/{ja,en}.yml` and `frontend/src/i18n/{ja,en}.ts` render localized labels.
+- **Japanese Formatting**: Annual compensation renders in **万円** (`年収 540万〜680万円`) and dates render in Japanese format (`2026年12月11日`) when `locale === "ja"`.

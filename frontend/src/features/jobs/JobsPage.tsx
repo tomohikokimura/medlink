@@ -4,10 +4,14 @@ import { Filter, RotateCcw, Search } from "lucide-react";
 import { api } from "@/api/client";
 import { JobCard } from "@/components/JobCard";
 import { useAuth } from "@/context/AuthContext";
+import { useI18n } from "@/context/I18nContext";
 import type { JobPosting, PaginationMeta } from "@/types/models";
+
+const SALARY_THRESHOLDS = [400, 500, 600, 1000, 1500];
 
 export function JobsPage() {
   const { meta, user, refreshSession } = useAuth();
+  const { locale, t } = useI18n();
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
 
@@ -62,6 +66,7 @@ export function JobsPage() {
     page,
     selectedTags.join(","),
     user?.id,
+    locale,
   ]);
 
   const updateParam = (key: string, value: string) => {
@@ -80,9 +85,9 @@ export function JobsPage() {
     const current = next.getAll("tags");
     next.delete("tags");
     const updated = current.includes(tag)
-      ? current.filter((t) => t !== tag)
+      ? current.filter((item) => item !== tag)
       : [...current, tag];
-    updated.forEach((t) => next.append("tags", t));
+    updated.forEach((item) => next.append("tags", item));
     next.set("page", "1");
     setSearchParams(next);
   };
@@ -112,24 +117,26 @@ export function JobsPage() {
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <div className="flex flex-col justify-between gap-4 border-b border-slate-200 pb-5 sm:flex-row sm:items-end">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">Medical & Healthcare Jobs</h1>
+          <h1 className="text-2xl font-extrabold text-slate-900">{t("jobs.pageTitle")}</h1>
           <p className="mt-1 text-sm text-slate-600">
-            {pagination ? `${pagination.total_count} matching open positions` : "Loading positions..."}
+            {pagination
+              ? t("jobs.matchingCount", { count: pagination.total_count })
+              : t("jobs.loadingCount")}
           </p>
         </div>
 
         <div className="flex items-center gap-3">
-          <label className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-            Sort by
+          <label className="text-xs font-semibold tracking-wide text-slate-500">
+            {t("jobs.sortBy")}
           </label>
           <select
             value={sort}
             onChange={(e) => updateParam("sort", e.target.value)}
             className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-800"
           >
-            <option value="newest">Newest First</option>
-            <option value="salary_desc">Highest Salary</option>
-            <option value="popular">Most Popular</option>
+            <option value="newest">{t("jobs.sortNewest")}</option>
+            <option value="salary_desc">{t("jobs.sortSalaryDesc")}</option>
+            <option value="popular">{t("jobs.sortPopular")}</option>
           </select>
         </div>
       </div>
@@ -141,7 +148,7 @@ export function JobsPage() {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5 text-sm font-bold text-slate-900">
                 <Filter className="h-4 w-4 text-emerald-600" />
-                Filters
+                {t("jobs.filters")}
               </div>
               <button
                 type="button"
@@ -149,7 +156,7 @@ export function JobsPage() {
                 className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-emerald-700"
               >
                 <RotateCcw className="h-3 w-3" />
-                Reset
+                {t("jobs.reset")}
               </button>
             </div>
 
@@ -159,20 +166,20 @@ export function JobsPage() {
                 updateParam("q", keywordInput.trim());
               }}
             >
-              <label className="block text-xs font-bold uppercase tracking-wide text-slate-500">
-                Keyword
+              <label className="block text-xs font-bold tracking-wide text-slate-500">
+                {t("jobs.keywordLabel")}
               </label>
               <div className="mt-1.5 flex gap-1.5">
                 <input
                   type="text"
                   value={keywordInput}
                   onChange={(e) => setKeywordInput(e.target.value)}
-                  placeholder="ICU, Umeda, MRI..."
+                  placeholder={t("jobs.keywordPlaceholder")}
                   className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
                 />
                 <button
                   type="submit"
-                  aria-label="Search keyword"
+                  aria-label={t("home.searchButton")}
                   className="rounded-lg bg-emerald-600 px-3 text-white hover:bg-emerald-700"
                 >
                   <Search className="h-4 w-4" />
@@ -181,15 +188,15 @@ export function JobsPage() {
             </form>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wide text-slate-500">
-                Medical Profession
+              <label className="block text-xs font-bold tracking-wide text-slate-500">
+                {t("jobs.professionLabel")}
               </label>
               <select
                 value={occupation}
                 onChange={(e) => updateParam("occupation", e.target.value)}
                 className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
               >
-                <option value="">All Professions</option>
+                <option value="">{t("jobs.allProfessions")}</option>
                 {meta?.occupations.map((occ) => (
                   <option key={occ.id} value={occ.slug}>
                     {occ.name} ({occ.published_jobs_count ?? 0})
@@ -199,33 +206,33 @@ export function JobsPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wide text-slate-500">
-                Prefecture
+              <label className="block text-xs font-bold tracking-wide text-slate-500">
+                {t("jobs.prefectureLabel")}
               </label>
               <select
                 value={prefecture}
                 onChange={(e) => updateParam("prefecture", e.target.value)}
                 className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
               >
-                <option value="">All Prefectures</option>
+                <option value="">{t("jobs.allPrefectures")}</option>
                 {meta?.prefectures.map((p) => (
-                  <option key={p} value={p}>
-                    {p}
+                  <option key={p.value} value={p.value}>
+                    {p.label}
                   </option>
                 ))}
               </select>
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wide text-slate-500">
-                Employment Type
+              <label className="block text-xs font-bold tracking-wide text-slate-500">
+                {t("jobs.employmentTypeLabel")}
               </label>
               <select
                 value={employmentType}
                 onChange={(e) => updateParam("employment_type", e.target.value)}
                 className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
               >
-                <option value="">Any Type</option>
+                <option value="">{t("jobs.anyType")}</option>
                 {meta?.employment_types.map((et) => (
                   <option key={et.value} value={et.value}>
                     {et.label}
@@ -235,15 +242,15 @@ export function JobsPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wide text-slate-500">
-                Facility Type
+              <label className="block text-xs font-bold tracking-wide text-slate-500">
+                {t("jobs.facilityTypeLabel")}
               </label>
               <select
                 value={facilityType}
                 onChange={(e) => updateParam("facility_type", e.target.value)}
                 className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
               >
-                <option value="">Any Facility</option>
+                <option value="">{t("jobs.anyFacility")}</option>
                 {meta?.facility_types.map((ft) => (
                   <option key={ft.value} value={ft.value}>
                     {ft.label}
@@ -253,26 +260,28 @@ export function JobsPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wide text-slate-500">
-                Minimum Annual Salary
+              <label className="block text-xs font-bold tracking-wide text-slate-500">
+                {t("jobs.minSalaryLabel")}
               </label>
               <select
                 value={minSalary}
                 onChange={(e) => updateParam("min_salary", e.target.value)}
                 className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
               >
-                <option value="">No Minimum</option>
-                <option value="4000000">¥4.0M+</option>
-                <option value="5000000">¥5.0M+</option>
-                <option value="6000000">¥6.0M+</option>
-                <option value="10000000">¥10.0M+</option>
-                <option value="15000000">¥15.0M+</option>
+                <option value="">{t("jobs.noMinimum")}</option>
+                {SALARY_THRESHOLDS.map((man) => (
+                  <option key={man} value={String(man * 10_000)}>
+                    {locale === "ja"
+                      ? t("jobs.salaryOption", { amount: man.toLocaleString("ja-JP") })
+                      : `¥${(man / 100).toFixed(1)}M+`}
+                  </option>
+                ))}
               </select>
             </div>
 
             <div>
-              <div className="text-xs font-bold uppercase tracking-wide text-slate-500">
-                Workplace Features
+              <div className="text-xs font-bold tracking-wide text-slate-500">
+                {t("jobs.featuresLabel")}
               </div>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {meta?.feature_tags.map((tag) => {
@@ -307,18 +316,14 @@ export function JobsPage() {
             </div>
           ) : jobs.length === 0 ? (
             <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center">
-              <p className="text-base font-semibold text-slate-800">
-                No medical positions match your current filters.
-              </p>
-              <p className="mt-1 text-sm text-slate-500">
-                Try broadening your prefecture, salary, or feature tag criteria.
-              </p>
+              <p className="text-base font-semibold text-slate-800">{t("jobs.emptyTitle")}</p>
+              <p className="mt-1 text-sm text-slate-500">{t("jobs.emptySubtitle")}</p>
               <button
                 type="button"
                 onClick={resetFilters}
                 className="mt-4 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
               >
-                Clear All Filters
+                {t("jobs.clearFilters")}
               </button>
             </div>
           ) : (
@@ -340,10 +345,10 @@ export function JobsPage() {
                     onClick={() => updateParam("page", String(page - 1))}
                     className="rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-medium disabled:opacity-50"
                   >
-                    Previous
+                    {t("jobs.previous")}
                   </button>
                   <span className="text-sm text-slate-600">
-                    Page {pagination.page} of {pagination.total_pages}
+                    {t("jobs.pageOf", { page: pagination.page, total: pagination.total_pages })}
                   </span>
                   <button
                     type="button"
@@ -351,7 +356,7 @@ export function JobsPage() {
                     onClick={() => updateParam("page", String(page + 1))}
                     className="rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-medium disabled:opacity-50"
                   >
-                    Next
+                    {t("jobs.next")}
                   </button>
                 </div>
               )}

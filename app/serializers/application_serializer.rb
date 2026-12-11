@@ -13,12 +13,13 @@ class ApplicationSerializer
         id: application.job_posting.id,
         title: application.job_posting.title,
         prefecture: application.job_posting.prefecture,
+        prefecture_label: MedicalConstants.prefecture_label(application.job_posting.prefecture),
         city: application.job_posting.city,
         employment_type: application.job_posting.employment_type,
-        employment_type_label: MedicalConstants::EMPLOYMENT_TYPES[application.job_posting.employment_type],
+        employment_type_label: MedicalConstants.employment_type_label(application.job_posting.employment_type),
         salary_min: application.job_posting.salary_min,
         salary_max: application.job_posting.salary_max,
-        occupation_name: application.job_posting.occupation.name,
+        occupation_name: MedicalConstants.occupation_name(application.job_posting.occupation),
         facility_name: application.job_posting.facility.name
       }
     }

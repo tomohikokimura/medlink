@@ -36,7 +36,7 @@ class ApplicationCreationService
       )
       conversation.update!(application: application)
 
-      initial_body = @cover_message.presence || "Hello, I have applied for the #{@job_posting.title} position and look forward to connecting."
+      initial_body = @cover_message.presence || I18n.t("medlink.defaults.application_message", title: @job_posting.title)
       conversation.messages.create!(sender: @user, body: initial_body)
     end
 

@@ -9,6 +9,7 @@ import {
   Sparkles,
   Train,
 } from "lucide-react";
+import { useI18n } from "@/context/I18nContext";
 import type { JobPosting } from "@/types/models";
 import { formatSalaryRange } from "@/utils/format";
 
@@ -19,6 +20,9 @@ interface JobCardProps {
 }
 
 export function JobCard({ job, onToggleSave, showSaveButton = true }: JobCardProps) {
+  const { locale, t } = useI18n();
+  const prefDisplay = job.prefecture_label || job.prefecture;
+
   return (
     <article className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-emerald-300 hover:shadow-md">
       <div>
@@ -33,7 +37,7 @@ export function JobCard({ job, onToggleSave, showSaveButton = true }: JobCardPro
             {job.match_score !== null && (
               <span className="inline-flex items-center gap-1 rounded-md bg-teal-600 px-2.5 py-1 text-xs font-bold text-white">
                 <Sparkles className="h-3 w-3" />
-                {job.match_score}% Match
+                {t("jobCard.matchBadge", { score: job.match_score })}
               </span>
             )}
           </div>
@@ -42,15 +46,17 @@ export function JobCard({ job, onToggleSave, showSaveButton = true }: JobCardPro
             <button
               type="button"
               onClick={() => onToggleSave(job)}
-              aria-label={job.saved ? "Remove from saved jobs" : "Save job"}
+              aria-label={job.saved ? t("jobCard.unkeepAria") : t("jobCard.keepAria")}
               className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
                 job.saved
                   ? "border-amber-300 bg-amber-50 text-amber-700"
                   : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50"
               }`}
             >
-              <Bookmark className={`h-3.5 w-3.5 ${job.saved ? "fill-amber-500 text-amber-500" : ""}`} />
-              {job.saved ? "Kept" : "Keep"}
+              <Bookmark
+                className={`h-3.5 w-3.5 ${job.saved ? "fill-amber-500 text-amber-500" : ""}`}
+              />
+              {job.saved ? t("jobCard.kept") : t("jobCard.keep")}
             </button>
           )}
         </div>
@@ -65,27 +71,30 @@ export function JobCard({ job, onToggleSave, showSaveButton = true }: JobCardPro
           <Building2 className="h-4 w-4 text-slate-400" />
           <span>{job.facility.name}</span>
           {job.facility.verified && (
-            <BadgeCheck className="h-4 w-4 text-emerald-600" aria-label="Verified facility" />
+            <BadgeCheck
+              className="h-4 w-4 text-emerald-600"
+              aria-label={t("jobCard.verifiedAria")}
+            />
           )}
           <span className="text-xs text-slate-400">• {job.facility.facility_type_label}</span>
         </div>
 
         <div className="mt-3 grid grid-cols-1 gap-1.5 rounded-xl bg-slate-50 p-3 text-sm sm:grid-cols-2">
           <div>
-            <span className="text-xs font-medium uppercase tracking-wide text-slate-500">
-              Compensation
+            <span className="text-xs font-medium tracking-wide text-slate-500">
+              {t("jobCard.compensation")}
             </span>
             <div className="font-bold text-emerald-700">
-              {formatSalaryRange(job.salary_min, job.salary_max)}
+              {formatSalaryRange(job.salary_min, job.salary_max, locale)}
             </div>
           </div>
           <div>
-            <span className="text-xs font-medium uppercase tracking-wide text-slate-500">
-              Location
+            <span className="text-xs font-medium tracking-wide text-slate-500">
+              {t("jobCard.location")}
             </span>
             <div className="flex items-center gap-1 font-medium text-slate-800">
               <MapPin className="h-3.5 w-3.5 text-slate-400" />
-              {job.prefecture}, {job.city}
+              {locale === "ja" ? `${prefDisplay} ${job.city}` : `${prefDisplay}, ${job.city}`}
             </div>
             {job.nearest_station && (
               <div className="mt-0.5 flex items-center gap-1 text-xs text-slate-500">
@@ -115,7 +124,7 @@ export function JobCard({ job, onToggleSave, showSaveButton = true }: JobCardPro
       <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
         <div className="flex items-center gap-3 text-xs text-slate-500">
           {job.working_hours && (
-            <span className="inline-flex items-center gap-1 truncate max-w-[210px]">
+            <span className="inline-flex max-w-[210px] items-center gap-1 truncate">
               <Clock className="h-3.5 w-3.5 shrink-0" />
               {job.working_hours}
             </span>
@@ -126,14 +135,14 @@ export function JobCard({ job, onToggleSave, showSaveButton = true }: JobCardPro
           {job.applied && (
             <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700">
               <CheckCircle2 className="h-4 w-4" />
-              Applied
+              {t("jobCard.applied")}
             </span>
           )}
           <Link
             to={`/jobs/${job.id}`}
             className="rounded-lg bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-700"
           >
-            View Details
+            {t("jobCard.viewDetails")}
           </Link>
         </div>
       </div>

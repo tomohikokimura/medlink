@@ -15,7 +15,8 @@ MedLink's frontend is a **React 19 + TypeScript (strict) + Vite 6 + Tailwind CSS
 | `src/api/` | Typed HTTP client, CSRF token handling, error types | [src/api/README.md](src/api/README.md) |
 | `src/components/` | Reusable layout & domain UI components | [src/components/README.md](src/components/README.md) |
 | `src/features/` | Feature-sliced pages (`home`, `jobs`, `auth`, `seeker`, `employer`, `messages`) | [src/features/README.md](src/features/README.md) |
-| `src/context/` | Global `AuthContext` (session user, badge counts, platform metadata) | — |
+| `src/i18n/` | Localization dictionaries (`ja` primary, `en` secondary) | [src/i18n/README.md](src/i18n/README.md) |
+| `src/context/` | `I18nContext` (locale + `t()`) & `AuthContext` (session user, counts, meta) | — |
 | `src/types/` | Strict TypeScript interfaces mirroring `app/serializers/` | — |
 | `src/utils/` | Pure formatting utilities (JPY salary ranges, dates, status labels) | — |
 

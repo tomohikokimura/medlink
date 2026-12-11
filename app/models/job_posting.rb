@@ -31,7 +31,7 @@ class JobPosting < ApplicationRecord
   def salary_range_valid
     return if salary_min.nil? || salary_max.nil?
 
-    errors.add(:salary_max, "must be greater than or equal to minimum salary") if salary_max < salary_min
+    errors.add(:salary_max, I18n.t("medlink.errors.salary_range_invalid")) if salary_max < salary_min
   end
 
   def set_published_at

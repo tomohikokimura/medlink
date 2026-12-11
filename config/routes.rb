@@ -6,7 +6,7 @@ Rails.application.routes.draw do
       get "health", to: "health#show"
       get "meta", to: "meta#show"
 
-      resource :session, only: %i[show create destroy]
+      resource :session, only: %i[show create update destroy]
       resources :registrations, only: %i[create]
       resources :jobs, only: %i[index show]
 

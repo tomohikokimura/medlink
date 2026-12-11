@@ -14,6 +14,7 @@ import type {
 } from "@/types/models";
 
 let csrfToken: string | null = null;
+let apiLocale: "ja" | "en" = "ja";
 
 export class ApiError extends Error {
   status: number;
@@ -31,10 +32,15 @@ export function setCsrfToken(token: string | null) {
   csrfToken = token;
 }
 
+export function setApiLocale(locale: "ja" | "en") {
+  apiLocale = locale;
+}
+
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const method = (options.method || "GET").toUpperCase();
   const headers: Record<string, string> = {
     Accept: "application/json",
+    "X-Locale": apiLocale,
     ...(options.headers as Record<string, string>),
   };
 
@@ -93,6 +99,14 @@ export const api = {
       request<{ user: null; csrf_token: string }>("/api/v1/session", {
         method: "DELETE",
       }),
+    updateLocale: (locale: "ja" | "en") =>
+      request<{ user: User | null; counts: SessionCounts; locale: string; csrf_token: string }>(
+        "/api/v1/session",
+        {
+          method: "PATCH",
+          body: JSON.stringify({ locale }),
+        }
+      ),
     register: (payload: {
       email: string;
       password: string;

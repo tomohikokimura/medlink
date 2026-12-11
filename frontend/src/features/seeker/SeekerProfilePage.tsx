@@ -2,10 +2,12 @@ import { useEffect, useState } from "react";
 import { CheckCircle2, Plus, ShieldCheck, Trash2 } from "lucide-react";
 import { api, ApiError } from "@/api/client";
 import { useAuth } from "@/context/AuthContext";
+import { useI18n } from "@/context/I18nContext";
 import type { LicenseItem, SeekerProfile, WorkHistoryItem } from "@/types/models";
 
 export function SeekerProfilePage() {
   const { meta, refreshSession } = useAuth();
+  const { t } = useI18n();
   const [profile, setProfile] = useState<SeekerProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -75,7 +77,7 @@ export function SeekerProfilePage() {
       setSavedToast(true);
       await refreshSession();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Failed to save profile");
+      setError(err instanceof ApiError ? err.message : t("seekerProfile.saveFailed"));
     } finally {
       setSaving(false);
     }
@@ -85,21 +87,19 @@ export function SeekerProfilePage() {
     <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">My Medical Profile & Resume</h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Powers your job match scores and anonymized scout invitations.
-          </p>
+          <h1 className="text-2xl font-extrabold text-slate-900">{t("seekerProfile.title")}</h1>
+          <p className="mt-1 text-sm text-slate-600">{t("seekerProfile.subtitle")}</p>
         </div>
         <div className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-bold text-emerald-800">
           <ShieldCheck className="h-4 w-4" />
-          Scout Code: {profile.anonymized_code}
+          {t("seekerProfile.scoutCode", { code: profile.anonymized_code })}
         </div>
       </div>
 
       {savedToast && (
         <div className="mt-4 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">
           <CheckCircle2 className="h-4 w-4" />
-          Profile saved and job match scores refreshed!
+          {t("seekerProfile.savedToast")}
         </div>
       )}
 
@@ -113,13 +113,14 @@ export function SeekerProfilePage() {
         {/* Scoutability Banner */}
         <div className="flex items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5">
           <div>
-            <div className="text-base font-bold text-slate-900">Receive Scouts from Facilities</div>
+            <div className="text-base font-bold text-slate-900">
+              {t("seekerProfile.scoutToggleTitle")}
+            </div>
             <p className="text-xs text-slate-500">
-              Your name and email remain hidden as <strong>{profile.anonymized_code}</strong> until
-              you accept a scout.
+              {t("seekerProfile.scoutToggleDesc", { code: profile.anonymized_code })}
             </p>
           </div>
-          <label className="inline-flex cursor-pointer items-center gap-2">
+          <label className="inline-flex shrink-0 cursor-pointer items-center gap-2">
             <input
               type="checkbox"
               checked={profile.scoutable}
@@ -127,19 +128,19 @@ export function SeekerProfilePage() {
               className="h-5 w-5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
             />
             <span className="text-sm font-semibold text-slate-800">
-              {profile.scoutable ? "Open to Scouts" : "Hidden"}
+              {profile.scoutable ? t("seekerProfile.openToScouts") : t("seekerProfile.hidden")}
             </span>
           </label>
         </div>
 
         {/* Core Clinical Summary */}
         <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6">
-          <h2 className="text-lg font-bold text-slate-900">Clinical Summary</h2>
+          <h2 className="text-lg font-bold text-slate-900">{t("seekerProfile.clinicalSummary")}</h2>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label className="block text-sm font-semibold text-slate-700">
-                Primary Medical Profession
+                {t("seekerProfile.primaryProfession")}
               </label>
               <select
                 value={profile.primary_occupation_id ?? ""}
@@ -151,7 +152,7 @@ export function SeekerProfilePage() {
                 }
                 className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
               >
-                <option value="">Select profession</option>
+                <option value="">{t("seekerProfile.selectProfession")}</option>
                 {meta?.occupations.map((occ) => (
                   <option key={occ.id} value={occ.id}>
                     {occ.name}
@@ -162,7 +163,7 @@ export function SeekerProfilePage() {
 
             <div>
               <label className="block text-sm font-semibold text-slate-700">
-                Years of Clinical Experience
+                {t("seekerProfile.yearsExperience")}
               </label>
               <input
                 type="number"
@@ -178,19 +179,21 @@ export function SeekerProfilePage() {
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-slate-700">Profile Headline</label>
+            <label className="block text-sm font-semibold text-slate-700">
+              {t("seekerProfile.headline")}
+            </label>
             <input
               type="text"
               value={profile.headline || ""}
               onChange={(e) => setProfile({ ...profile, headline: e.target.value })}
-              placeholder="e.g. Acute Care & ICU Registered Nurse (6 years experience)"
+              placeholder={t("seekerProfile.headlinePlaceholder")}
               className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
             />
           </div>
 
           <div>
             <label className="block text-sm font-semibold text-slate-700">
-              Self-Introduction / Clinical Strengths
+              {t("seekerProfile.bio")}
             </label>
             <textarea
               rows={4}
@@ -204,7 +207,7 @@ export function SeekerProfilePage() {
         {/* Licenses */}
         <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-slate-900">Medical Licenses & Certifications</h2>
+            <h2 className="text-lg font-bold text-slate-900">{t("seekerProfile.licensesTitle")}</h2>
             <button
               type="button"
               onClick={() =>
@@ -215,7 +218,7 @@ export function SeekerProfilePage() {
               }
               className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-200"
             >
-              <Plus className="h-3.5 w-3.5" /> Add License
+              <Plus className="h-3.5 w-3.5" /> {t("seekerProfile.addLicense")}
             </button>
           </div>
 
@@ -226,14 +229,14 @@ export function SeekerProfilePage() {
                   type="text"
                   value={lic.name}
                   onChange={(e) => updateLicense(idx, { name: e.target.value })}
-                  placeholder="License name (e.g. Registered Nurse RN)"
+                  placeholder={t("seekerProfile.licensePlaceholder")}
                   className="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm"
                 />
                 <input
                   type="number"
                   value={lic.year}
                   onChange={(e) => updateLicense(idx, { year: Number(e.target.value) })}
-                  placeholder="Year"
+                  placeholder={t("seekerProfile.yearPlaceholder")}
                   className="w-24 rounded-xl border border-slate-300 px-3 py-2 text-sm"
                 />
                 <button
@@ -256,7 +259,9 @@ export function SeekerProfilePage() {
         {/* Work History */}
         <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-slate-900">Clinical Work History</h2>
+            <h2 className="text-lg font-bold text-slate-900">
+              {t("seekerProfile.workHistoryTitle")}
+            </h2>
             <button
               type="button"
               onClick={() =>
@@ -270,7 +275,7 @@ export function SeekerProfilePage() {
               }
               className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-200"
             >
-              <Plus className="h-3.5 w-3.5" /> Add Experience
+              <Plus className="h-3.5 w-3.5" /> {t("seekerProfile.addExperience")}
             </button>
           </div>
 
@@ -282,21 +287,21 @@ export function SeekerProfilePage() {
                     type="text"
                     value={item.facility}
                     onChange={(e) => updateHistory(idx, { facility: e.target.value })}
-                    placeholder="Hospital / Clinic Name"
+                    placeholder={t("seekerProfile.facilityPlaceholder")}
                     className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
                   />
                   <input
                     type="text"
                     value={item.role}
                     onChange={(e) => updateHistory(idx, { role: e.target.value })}
-                    placeholder="Department / Role"
+                    placeholder={t("seekerProfile.rolePlaceholder")}
                     className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
                   />
                   <input
                     type="text"
                     value={item.period}
                     onChange={(e) => updateHistory(idx, { period: e.target.value })}
-                    placeholder="e.g. 2022 - Present"
+                    placeholder={t("seekerProfile.periodPlaceholder")}
                     className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
                   />
                 </div>
@@ -305,7 +310,7 @@ export function SeekerProfilePage() {
                     type="text"
                     value={item.summary}
                     onChange={(e) => updateHistory(idx, { summary: e.target.value })}
-                    placeholder="Key responsibilities & clinical specialties"
+                    placeholder={t("seekerProfile.summaryPlaceholder")}
                     className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
                   />
                   <button
@@ -328,12 +333,14 @@ export function SeekerProfilePage() {
 
         {/* Desired Conditions */}
         <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6">
-          <h2 className="text-lg font-bold text-slate-900">Desired Conditions</h2>
+          <h2 className="text-lg font-bold text-slate-900">
+            {t("seekerProfile.desiredConditions")}
+          </h2>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label className="block text-sm font-semibold text-slate-700">
-                Target Minimum Annual Salary (JPY)
+                {t("seekerProfile.targetSalary")}
               </label>
               <input
                 type="number"
@@ -351,39 +358,41 @@ export function SeekerProfilePage() {
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-700">Availability</label>
+              <label className="block text-sm font-semibold text-slate-700">
+                {t("seekerProfile.availability")}
+              </label>
               <select
-                value={profile.available_from || "Within 1 month"}
+                value={profile.available_from || t("availability.within_1m")}
                 onChange={(e) => setProfile({ ...profile, available_from: e.target.value })}
                 className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
               >
-                <option value="Immediate">Immediate</option>
-                <option value="Within 1 month">Within 1 month</option>
-                <option value="Within 3 months">Within 3 months</option>
-                <option value="Open to offers">Open to offers</option>
+                <option value={t("availability.immediate")}>{t("availability.immediate")}</option>
+                <option value={t("availability.within_1m")}>{t("availability.within_1m")}</option>
+                <option value={t("availability.within_3m")}>{t("availability.within_3m")}</option>
+                <option value={t("availability.open")}>{t("availability.open")}</option>
               </select>
             </div>
           </div>
 
           <div>
             <label className="block text-sm font-semibold text-slate-700">
-              Preferred Prefectures
+              {t("seekerProfile.preferredPrefectures")}
             </label>
             <div className="mt-2 flex flex-wrap gap-2">
               {meta?.prefectures.map((pref) => {
-                const active = profile.preferred_prefectures.includes(pref);
+                const active = profile.preferred_prefectures.includes(pref.value);
                 return (
                   <button
-                    key={pref}
+                    key={pref.value}
                     type="button"
-                    onClick={() => togglePrefecture(pref)}
+                    onClick={() => togglePrefecture(pref.value)}
                     className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${
                       active
                         ? "border-emerald-600 bg-emerald-600 text-white"
                         : "border-slate-200 bg-slate-50 text-slate-700 hover:border-emerald-300"
                     }`}
                   >
-                    {pref}
+                    {pref.label}
                   </button>
                 );
               })}
@@ -392,7 +401,7 @@ export function SeekerProfilePage() {
 
           <div>
             <label className="block text-sm font-semibold text-slate-700">
-              Preferred Employment Types
+              {t("seekerProfile.preferredEmploymentTypes")}
             </label>
             <div className="mt-2 flex flex-wrap gap-2">
               {meta?.employment_types.map((et) => {
@@ -422,7 +431,7 @@ export function SeekerProfilePage() {
             disabled={saving}
             className="rounded-xl bg-emerald-600 px-6 py-3 text-sm font-bold text-white shadow-sm hover:bg-emerald-700 disabled:opacity-60"
           >
-            {saving ? "Saving Profile..." : "Save Medical Profile"}
+            {saving ? t("seekerProfile.saving") : t("seekerProfile.saveButton")}
           </button>
         </div>
       </form>

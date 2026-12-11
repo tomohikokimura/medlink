@@ -1,0 +1,149 @@
+ja:
+  activerecord:
+    models:
+      user: ユーザー
+      facility: 事業所・医療機関
+      job_posting: 求人情報
+      seeker_profile: 求職者プロフィール
+      application: 応募
+      scout: スカウト
+      message: メッセージ
+    attributes:
+      user:
+        email: メールアドレス
+        full_name: 氏名
+        password: パスワード
+        password_confirmation: パスワード（確認）
+        role: アカウント種別
+      facility:
+        name: 施設・事業所名
+        facility_type: 施設形態
+        prefecture: 都道府県
+        city: 市区町村
+      job_posting:
+        title: 求人タイトル
+        occupation: 職種
+        employment_type: 雇用形態
+        salary_min: 最低年収
+        salary_max: 最高年収
+        prefecture: 都道府県
+        city: 市区町村
+        description: 仕事内容
+      application:
+        job_posting_id: 求人
+      scout:
+        recipient_id: 求職者
+        message: スカウトメッセージ
+      message:
+        body: メッセージ本文
+    errors:
+      messages:
+        blank: を入力してください
+        taken: はすでに使用されています
+        invalid: の形式が正しくありません
+        inclusion: は一覧にありません
+        too_short: は%{count}文字以上で入力してください
+        too_long: は%{count}文字以内で入力してください
+        not_a_number: は数値で入力してください
+        greater_than_or_equal_to: は%{count}以上の値にしてください
+        less_than_or_equal_to: は%{count}以下の値にしてください
+        confirmation: とパスワードの入力が一致しません
+        record_invalid: "バリデーションに失敗しました: %{errors}"
+
+  medlink:
+    errors:
+      auth_required: ログインが必要です
+      seeker_required: 求職者アカウントでログインしてください
+      employer_required: 事業所・採用担当者アカウントでログインしてください
+      invalid_credentials: メールアドレスまたはパスワードが正しくありません
+      not_found: 対象のデータが見つかりません
+      validation_failed: 入力内容をご確認ください
+      salary_range_invalid: は最低年収以上の金額を設定してください
+      already_applied: はすでに応募済みです
+      already_scouted: にはこの求人でスカウト送信済みです
+      scout_already_responded: このスカウトはすでに回答済みです
+      withdraw_only: 求職者は応募の辞退のみ可能です
+      facility_not_found: 事業所情報が登録されていません
+      apply_failed: 応募を完了できませんでした
+      scout_accept_failed: スカウトの承諾に失敗しました
+    defaults:
+      application_message: "「%{title}」の求人に応募いたしました。よろしくお願いいたします。"
+      scout_accept_cover: "スカウトを承諾しました。"
+      scout_accept_reply: "スカウトをありがとうございます！ぜひ詳細をお伺いしたいです。"
+      new_facility_name: "%{name} 医療機関"
+      new_facility_description: "MedLinkにて医療・介護専門職を募集しています。"
+    match_reasons:
+      exact_occupation: "ご希望の職種に一致"
+      related_occupation: "関連する医療分野の職種"
+      preferred_prefecture: "ご希望の勤務地（%{prefecture}）に一致"
+      employment_type: "ご希望の雇用形態（%{employment_type}）に一致"
+      salary_met: "ご希望の年収条件を満たしています"
+      salary_close: "ご希望の年収条件に近い求人です"
+    occupations:
+      physician:
+        name: 医師
+        description: 総合内科・外科・小児科・精神科などの病院勤務医・クリニック医師・非常勤医師
+      nurse:
+        name: 看護師
+        description: 病棟・ICU・救急・手術室・外来・訪問看護などの正看護師・准看護師
+      pharmacist:
+        name: 薬剤師
+        description: 調剤薬局・病院薬剤師・在宅医療・ドラッグストアの薬剤師
+      dentist:
+        name: 歯科医師
+        description: 一般歯科・矯正歯科・口腔外科・小児歯科・訪問歯科の歯科医師
+      dental_hygienist:
+        name: 歯科衛生士
+        description: 予防歯科・歯周病メンテナンス・保健指導を担う歯科衛生士
+      physical_therapist:
+        name: 理学療法士（PT）
+        description: 整形外科・脳血管・心大血管・回復期・スポーツリハビリテーション
+      occupational_therapist:
+        name: 作業療法士（OT）
+        description: ADL回復支援・高次脳機能リハビリ・在宅復帰支援
+      clinical_lab_tech:
+        name: 臨床検査技師
+        description: 検体検査・生理機能検査（エコー・心電図）・病理検査
+      radiologic_tech:
+        name: 診療放射線技師
+        description: CT・MRI・一般撮影・マンモグラフィ・血管造影などの画像診断
+      care_worker:
+        name: 介護職・介護福祉士
+        description: 特別養護老人ホーム・介護老人保健施設・病院介護・訪問介護
+    prefectures:
+      Tokyo: 東京都
+      Kanagawa: 神奈川県
+      Osaka: 大阪府
+      Aichi: 愛知県
+      Fukuoka: 福岡県
+      Hokkaido: 北海道
+      Kyoto: 京都府
+      Hyogo: 兵庫県
+      Chiba: 千葉県
+      Saitama: 埼玉県
+      Miyagi: 宮城県
+      Hiroshima: 広島県
+    facility_types:
+      hospital: 総合病院・急性期病院
+      clinic: クリニック・診療所
+      pharmacy: 調剤薬局
+      dental_clinic: 歯科医院
+      care_facility: 介護・福祉施設
+      home_nursing: 訪問看護ステーション
+      rehab_center: リハビリテーション病院・施設
+    employment_types:
+      full_time: 正職員
+      part_time: パート・バイト
+      contract: 契約職員
+      locum: スポット・非常勤
+    feature_tags:
+      weekends_off: 土日祝休み
+      near_station: 駅徒歩5分以内
+      no_night_shift: 夜勤なし
+      return_welcome: ブランク可
+      no_experience_ok: 未経験・新卒可
+      childcare_support: 託児所・育児支援あり
+      housing_allowance: 住宅手当・寮あり
+      high_salary: 高給与
+      training_support: 研修・資格取得支援
+      relocation_support: 転居支援あり

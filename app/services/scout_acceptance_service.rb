@@ -15,7 +15,7 @@ class ScoutAcceptanceService
   end
 
   def call
-    return Result.new(scout: @scout, errors: [ "Scout has already been responded to" ]) unless @scout.status == "sent"
+    return Result.new(scout: @scout, errors: [ I18n.t("medlink.errors.scout_already_responded") ]) unless @scout.status == "sent"
 
     application = nil
     conversation = nil
@@ -29,7 +29,7 @@ class ScoutAcceptanceService
       ) do |app|
         app.source = "scout"
         app.status = "reviewing"
-        app.cover_message = @reply_message.presence || "Accepted scout invitation."
+        app.cover_message = @reply_message.presence || I18n.t("medlink.defaults.scout_accept_cover")
       end
 
       conversation = Conversation.find_or_create_by!(
@@ -39,12 +39,11 @@ class ScoutAcceptanceService
       )
       conversation.update!(scout: @scout, application: application)
 
-      # Seed conversation with the facility's scout message if empty
       if conversation.messages.empty?
         conversation.messages.create!(sender: @scout.sender, body: @scout.message)
       end
 
-      reply_body = @reply_message.presence || "Thank you for the scout! I would love to learn more about this position."
+      reply_body = @reply_message.presence || I18n.t("medlink.defaults.scout_accept_reply")
       conversation.messages.create!(sender: @scout.recipient, body: reply_body)
     end
 

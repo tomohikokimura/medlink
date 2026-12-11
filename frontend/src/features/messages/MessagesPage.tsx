@@ -4,11 +4,13 @@ import { MessageSquare, Send } from "lucide-react";
 import { api } from "@/api/client";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useAuth } from "@/context/AuthContext";
+import { useI18n } from "@/context/I18nContext";
 import type { Conversation } from "@/types/models";
 import { formatDateTime } from "@/utils/format";
 
 export function MessagesPage() {
   const { user, refreshSession } = useAuth();
+  const { locale, t } = useI18n();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [conversations, setConversations] = useState<Conversation[]>([]);
@@ -78,24 +80,22 @@ export function MessagesPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-      <h1 className="text-2xl font-extrabold text-slate-900">Direct Messages</h1>
-      <p className="mt-1 text-sm text-slate-600">
-        Coordinate interviews, facility tours, and offers directly without middlemen.
-      </p>
+      <h1 className="text-2xl font-extrabold text-slate-900">{t("messages.title")}</h1>
+      <p className="mt-1 text-sm text-slate-600">{t("messages.subtitle")}</p>
 
       <div className="mt-6 grid min-h-[540px] grid-cols-1 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xs md:grid-cols-12">
         {/* Conversation List */}
         <aside className="border-b border-slate-200 md:col-span-4 md:border-r md:border-b-0">
-          <div className="border-b border-slate-100 px-4 py-3 text-xs font-bold uppercase tracking-wide text-slate-500">
-            Threads ({conversations.length})
+          <div className="border-b border-slate-100 px-4 py-3 text-xs font-bold tracking-wide text-slate-500">
+            {t("messages.threadsCount", { count: conversations.length })}
           </div>
 
           {loadingList ? (
-            <div className="p-4 text-sm text-slate-400">Loading conversations...</div>
+            <div className="p-4 text-sm text-slate-400">{t("messages.loading")}</div>
           ) : conversations.length === 0 ? (
             <div className="p-8 text-center text-sm text-slate-500">
               <MessageSquare className="mx-auto h-7 w-7 text-slate-300" />
-              <p className="mt-2">No conversations yet.</p>
+              <p className="mt-2">{t("messages.empty")}</p>
             </div>
           ) : (
             <div className="divide-y divide-slate-100">
@@ -178,7 +178,7 @@ export function MessagesPage() {
                             mine ? "text-emerald-100" : "text-slate-500"
                           }`}
                         >
-                          {msg.sender_name} • {formatDateTime(msg.created_at)}
+                          {msg.sender_name} • {formatDateTime(msg.created_at, locale)}
                         </div>
                         <p className="whitespace-pre-line leading-relaxed">{msg.body}</p>
                       </div>
@@ -195,7 +195,7 @@ export function MessagesPage() {
                   type="text"
                   value={body}
                   onChange={(e) => setBody(e.target.value)}
-                  placeholder="Write a message..."
+                  placeholder={t("messages.placeholder")}
                   className="flex-1 rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-emerald-500 focus:outline-none"
                 />
                 <button
@@ -204,13 +204,13 @@ export function MessagesPage() {
                   className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
                 >
                   <Send className="h-4 w-4" />
-                  Send
+                  {t("messages.send")}
                 </button>
               </form>
             </>
           ) : (
             <div className="flex flex-1 items-center justify-center p-10 text-sm text-slate-400">
-              Select a conversation to view messages.
+              {t("messages.selectPrompt")}
             </div>
           )}
         </section>

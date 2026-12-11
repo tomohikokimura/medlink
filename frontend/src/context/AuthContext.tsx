@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { api } from "@/api/client";
+import { useI18n, type Locale } from "@/context/I18nContext";
 import type { PlatformMeta, SessionCounts, User } from "@/types/models";
 
 interface AuthContextValue {
@@ -20,6 +21,7 @@ interface AuthContextValue {
     city?: string;
   }) => Promise<User>;
   logout: () => Promise<void>;
+  switchLocale: (next: Locale) => Promise<void>;
   refreshSession: () => Promise<void>;
   refreshMeta: () => Promise<void>;
 }
@@ -33,6 +35,7 @@ const defaultCounts: SessionCounts = {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const { locale, setLocale } = useI18n();
   const [user, setUser] = useState<User | null>(null);
   const [counts, setCounts] = useState<SessionCounts>(defaultCounts);
   const [meta, setMeta] = useState<PlatformMeta | null>(null);
@@ -54,6 +57,29 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       .catch((err) => console.error("Initial bootstrap failed:", err))
       .finally(() => setLoading(false));
   }, [refreshSession, refreshMeta]);
+
+  // Re-fetch localized metadata whenever locale changes
+  useEffect(() => {
+    if (!loading) {
+      refreshMeta().catch(console.error);
+    }
+  }, [locale, loading, refreshMeta]);
+
+  const switchLocale = useCallback(
+    async (next: Locale) => {
+      setLocale(next);
+      if (user) {
+        try {
+          const res = await api.session.updateLocale(next);
+          setUser(res.user);
+        } catch (err) {
+          console.error("Failed to persist locale:", err);
+        }
+      }
+      await refreshMeta();
+    },
+    [setLocale, user, refreshMeta]
+  );
 
   const login = useCallback(async (email: string, password: string) => {
     const res = await api.session.login(email, password);
@@ -89,6 +115,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         login,
         register,
         logout,
+        switchLocale,
         refreshSession,
         refreshMeta,
       }}

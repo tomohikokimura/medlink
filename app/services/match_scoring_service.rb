@@ -20,10 +20,10 @@ class MatchScoringService
     if @profile.primary_occupation_id.present?
       if @profile.primary_occupation_id == @job.occupation_id
         score += 40
-        reasons << "Matches your primary profession"
+        reasons << I18n.t("medlink.match_reasons.exact_occupation")
       elsif @profile.primary_occupation&.category == @job.occupation&.category
         score += 18
-        reasons << "Related medical specialty"
+        reasons << I18n.t("medlink.match_reasons.related_occupation")
       end
     else
       score += 15
@@ -33,7 +33,10 @@ class MatchScoringService
     if @profile.preferred_prefectures.present?
       if @profile.preferred_prefectures.include?(@job.prefecture)
         score += 25
-        reasons << "In your preferred prefecture (#{@job.prefecture})"
+        reasons << I18n.t(
+          "medlink.match_reasons.preferred_prefecture",
+          prefecture: MedicalConstants.prefecture_label(@job.prefecture)
+        )
       end
     else
       score += 15
@@ -43,7 +46,10 @@ class MatchScoringService
     if @profile.preferred_employment_types.present?
       if @profile.preferred_employment_types.include?(@job.employment_type)
         score += 15
-        reasons << "Matches #{MedicalConstants::EMPLOYMENT_TYPES[@job.employment_type]} preference"
+        reasons << I18n.t(
+          "medlink.match_reasons.employment_type",
+          employment_type: MedicalConstants.employment_type_label(@job.employment_type)
+        )
       end
     else
       score += 10
@@ -53,10 +59,10 @@ class MatchScoringService
     if @profile.desired_salary_min.present? && @job.salary_max.present?
       if @job.salary_max >= @profile.desired_salary_min
         score += 20
-        reasons << "Meets your target salary"
+        reasons << I18n.t("medlink.match_reasons.salary_met")
       elsif @job.salary_max >= (@profile.desired_salary_min * 0.85)
         score += 10
-        reasons << "Close to your target salary"
+        reasons << I18n.t("medlink.match_reasons.salary_close")
       end
     else
       score += 12

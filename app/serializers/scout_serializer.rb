@@ -12,12 +12,13 @@ class ScoutSerializer
         id: scout.job_posting.id,
         title: scout.job_posting.title,
         prefecture: scout.job_posting.prefecture,
+        prefecture_label: MedicalConstants.prefecture_label(scout.job_posting.prefecture),
         city: scout.job_posting.city,
         employment_type: scout.job_posting.employment_type,
-        employment_type_label: MedicalConstants::EMPLOYMENT_TYPES[scout.job_posting.employment_type],
+        employment_type_label: MedicalConstants.employment_type_label(scout.job_posting.employment_type),
         salary_min: scout.job_posting.salary_min,
         salary_max: scout.job_posting.salary_max,
-        occupation_name: scout.job_posting.occupation.name
+        occupation_name: MedicalConstants.occupation_name(scout.job_posting.occupation)
       }
     }
 

@@ -4,6 +4,7 @@ import { Edit3, Eye, Plus, Trash2 } from "lucide-react";
 import { api, ApiError } from "@/api/client";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useAuth } from "@/context/AuthContext";
+import { useI18n } from "@/context/I18nContext";
 import type { JobPosting } from "@/types/models";
 import { formatSalaryRange } from "@/utils/format";
 
@@ -34,18 +35,19 @@ const emptyForm: JobFormState = {
   salary_min: "5000000",
   salary_max: "6500000",
   prefecture: "Tokyo",
-  city: "Minato-ku",
+  city: "港区",
   nearest_station: "",
   description: "",
   requirements: "",
-  working_hours: "08:30–17:30",
-  holidays: "120+ days/year",
+  working_hours: "08:30〜17:30",
+  holidays: "年間休日120日以上",
   benefits: "",
   feature_tags: [],
 };
 
 export function EmployerJobsPage() {
   const { meta, refreshMeta } = useAuth();
+  const { locale, t, statusLabel } = useI18n();
   const [jobs, setJobs] = useState<JobPosting[]>([]);
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
@@ -53,18 +55,14 @@ export function EmployerJobsPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const loadJobs = () => {
+  useEffect(() => {
     setLoading(true);
     api.employer
       .listJobs()
       .then((res) => setJobs(res.jobs))
       .catch(console.error)
       .finally(() => setLoading(false));
-  };
-
-  useEffect(() => {
-    loadJobs();
-  }, []);
+  }, [locale]);
 
   const openCreate = () => {
     setForm({
@@ -102,7 +100,7 @@ export function EmployerJobsPage() {
     setForm((prev) => ({
       ...prev,
       feature_tags: prev.feature_tags.includes(tag)
-        ? prev.feature_tags.filter((t) => t !== tag)
+        ? prev.feature_tags.filter((item) => item !== tag)
         : [...prev.feature_tags, tag],
     }));
   };
@@ -142,7 +140,7 @@ export function EmployerJobsPage() {
       await refreshMeta();
     } catch (err) {
       setError(
-        err instanceof ApiError ? err.details.join(", ") || err.message : "Failed to save job"
+        err instanceof ApiError ? err.details.join(" / ") || err.message : t("employerJobs.saveError")
       );
     } finally {
       setSaving(false);
@@ -150,7 +148,7 @@ export function EmployerJobsPage() {
   };
 
   const handleDelete = async (id: number) => {
-    if (!window.confirm("Delete this job posting permanently?")) return;
+    if (!window.confirm(t("employerJobs.deleteConfirm"))) return;
     await api.employer.deleteJob(id);
     setJobs((prev) => prev.filter((j) => j.id !== id));
     await refreshMeta();
@@ -160,10 +158,8 @@ export function EmployerJobsPage() {
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">Manage Job Postings</h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Create, edit, publish, or pause open clinical positions for your facility.
-          </p>
+          <h1 className="text-2xl font-extrabold text-slate-900">{t("employerJobs.title")}</h1>
+          <p className="mt-1 text-sm text-slate-600">{t("employerJobs.subtitle")}</p>
         </div>
         <button
           type="button"
@@ -171,7 +167,7 @@ export function EmployerJobsPage() {
           className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-emerald-700"
         >
           <Plus className="h-4 w-4" />
-          New Job Posting
+          {t("employerJobs.newJobButton")}
         </button>
       </div>
 
@@ -179,13 +175,13 @@ export function EmployerJobsPage() {
         <div className="mt-6 h-56 animate-pulse rounded-2xl bg-slate-200" />
       ) : jobs.length === 0 ? (
         <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-12 text-center">
-          <p className="text-base font-semibold text-slate-800">No job postings yet</p>
+          <p className="text-base font-semibold text-slate-800">{t("employerJobs.emptyTitle")}</p>
           <button
             type="button"
             onClick={openCreate}
             className="mt-4 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white"
           >
-            Create Your First Job Posting
+            {t("employerJobs.createFirst")}
           </button>
         </div>
       ) : (
@@ -205,11 +201,15 @@ export function EmployerJobsPage() {
                 </div>
                 <h2 className="mt-2 text-lg font-bold text-slate-900">{job.title}</h2>
                 <div className="mt-1 text-sm text-slate-600">
-                  {job.prefecture}, {job.city} •{" "}
+                  {job.prefecture_label || job.prefecture} {job.city} •{" "}
                   <strong className="text-emerald-700">
-                    {formatSalaryRange(job.salary_min, job.salary_max)}
+                    {formatSalaryRange(job.salary_min, job.salary_max, locale)}
                   </strong>{" "}
-                  • {job.views_count} views • {job.applications_count} applicants
+                  •{" "}
+                  {t("employerJobs.metaStats", {
+                    views: job.views_count,
+                    apps: job.applications_count,
+                  })}
                 </div>
               </div>
 
@@ -218,18 +218,19 @@ export function EmployerJobsPage() {
                   to={`/jobs/${job.id}`}
                   className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                 >
-                  <Eye className="h-3.5 w-3.5" /> View
+                  <Eye className="h-3.5 w-3.5" /> {t("employerJobs.view")}
                 </Link>
                 <button
                   type="button"
                   onClick={() => openEdit(job)}
                   className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                 >
-                  <Edit3 className="h-3.5 w-3.5" /> Edit
+                  <Edit3 className="h-3.5 w-3.5" /> {t("employerJobs.edit")}
                 </button>
                 <button
                   type="button"
                   onClick={() => handleDelete(job.id)}
+                  aria-label="Delete job"
                   className="inline-flex items-center gap-1 rounded-lg border border-rose-200 px-2.5 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
@@ -245,7 +246,7 @@ export function EmployerJobsPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-900/50 p-4 backdrop-blur-xs">
           <div className="my-8 max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
             <h2 className="text-xl font-bold text-slate-900">
-              {form.id ? "Edit Job Posting" : "Create Medical Job Posting"}
+              {form.id ? t("employerJobs.modalEditTitle") : t("employerJobs.modalCreateTitle")}
             </h2>
 
             {error && (
@@ -256,20 +257,24 @@ export function EmployerJobsPage() {
 
             <form onSubmit={handleSubmit} className="mt-5 space-y-4">
               <div>
-                <label className="block text-sm font-semibold text-slate-700">Job Title</label>
+                <label className="block text-sm font-semibold text-slate-700">
+                  {t("employerJobs.jobTitle")}
+                </label>
                 <input
                   type="text"
                   required
                   value={form.title}
                   onChange={(e) => setForm({ ...form, title: e.target.value })}
-                  placeholder="e.g. Outpatient Registered Nurse — Weekends Off"
+                  placeholder={t("employerJobs.jobTitlePlaceholder")}
                   className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
                 />
               </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div>
-                  <label className="block text-sm font-semibold text-slate-700">Profession</label>
+                  <label className="block text-sm font-semibold text-slate-700">
+                    {t("employerJobs.profession")}
+                  </label>
                   <select
                     required
                     value={form.occupation_id}
@@ -285,7 +290,7 @@ export function EmployerJobsPage() {
                 </div>
                 <div>
                   <label className="block text-sm font-semibold text-slate-700">
-                    Employment Type
+                    {t("employerJobs.employmentType")}
                   </label>
                   <select
                     value={form.employment_type}
@@ -300,16 +305,19 @@ export function EmployerJobsPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-semibold text-slate-700">Status</label>
+                  <label className="block text-sm font-semibold text-slate-700">
+                    {t("employerJobs.status")}
+                  </label>
                   <select
                     value={form.status}
                     onChange={(e) => setForm({ ...form, status: e.target.value })}
                     className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
                   >
-                    <option value="published">Published</option>
-                    <option value="draft">Draft</option>
-                    <option value="paused">Paused</option>
-                    <option value="closed">Closed</option>
+                    {["published", "draft", "paused", "closed"].map((st) => (
+                      <option key={st} value={st}>
+                        {statusLabel(st)}
+                      </option>
+                    ))}
                   </select>
                 </div>
               </div>
@@ -317,7 +325,7 @@ export function EmployerJobsPage() {
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
                   <label className="block text-sm font-semibold text-slate-700">
-                    Min Annual Salary (JPY)
+                    {t("employerJobs.minSalary")}
                   </label>
                   <input
                     type="number"
@@ -329,7 +337,7 @@ export function EmployerJobsPage() {
                 </div>
                 <div>
                   <label className="block text-sm font-semibold text-slate-700">
-                    Max Annual Salary (JPY)
+                    {t("employerJobs.maxSalary")}
                   </label>
                   <input
                     type="number"
@@ -343,21 +351,25 @@ export function EmployerJobsPage() {
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div>
-                  <label className="block text-sm font-semibold text-slate-700">Prefecture</label>
+                  <label className="block text-sm font-semibold text-slate-700">
+                    {t("employerJobs.prefecture")}
+                  </label>
                   <select
                     value={form.prefecture}
                     onChange={(e) => setForm({ ...form, prefecture: e.target.value })}
                     className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
                   >
                     {meta?.prefectures.map((p) => (
-                      <option key={p} value={p}>
-                        {p}
+                      <option key={p.value} value={p.value}>
+                        {p.label}
                       </option>
                     ))}
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-semibold text-slate-700">City</label>
+                  <label className="block text-sm font-semibold text-slate-700">
+                    {t("employerJobs.city")}
+                  </label>
                   <input
                     type="text"
                     required
@@ -368,7 +380,7 @@ export function EmployerJobsPage() {
                 </div>
                 <div>
                   <label className="block text-sm font-semibold text-slate-700">
-                    Nearest Station
+                    {t("employerJobs.nearestStation")}
                   </label>
                   <input
                     type="text"
@@ -380,7 +392,9 @@ export function EmployerJobsPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-slate-700">Description</label>
+                <label className="block text-sm font-semibold text-slate-700">
+                  {t("employerJobs.description")}
+                </label>
                 <textarea
                   rows={3}
                   required
@@ -392,7 +406,9 @@ export function EmployerJobsPage() {
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="block text-sm font-semibold text-slate-700">Requirements</label>
+                  <label className="block text-sm font-semibold text-slate-700">
+                    {t("employerJobs.requirements")}
+                  </label>
                   <input
                     type="text"
                     value={form.requirements}
@@ -402,7 +418,7 @@ export function EmployerJobsPage() {
                 </div>
                 <div>
                   <label className="block text-sm font-semibold text-slate-700">
-                    Working Hours
+                    {t("employerJobs.workingHours")}
                   </label>
                   <input
                     type="text"
@@ -415,7 +431,9 @@ export function EmployerJobsPage() {
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="block text-sm font-semibold text-slate-700">Holidays</label>
+                  <label className="block text-sm font-semibold text-slate-700">
+                    {t("employerJobs.holidays")}
+                  </label>
                   <input
                     type="text"
                     value={form.holidays}
@@ -424,7 +442,9 @@ export function EmployerJobsPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-semibold text-slate-700">Benefits</label>
+                  <label className="block text-sm font-semibold text-slate-700">
+                    {t("employerJobs.benefits")}
+                  </label>
                   <input
                     type="text"
                     value={form.benefits}
@@ -435,7 +455,9 @@ export function EmployerJobsPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-slate-700">Feature Tags</label>
+                <label className="block text-sm font-semibold text-slate-700">
+                  {t("employerJobs.featureTags")}
+                </label>
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {meta?.feature_tags.map((tag) => {
                     const active = form.feature_tags.includes(tag.value);
@@ -463,14 +485,18 @@ export function EmployerJobsPage() {
                   onClick={() => setModalOpen(false)}
                   className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700"
                 >
-                  Cancel
+                  {t("employerJobs.cancel")}
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
                   className="rounded-xl bg-emerald-600 px-5 py-2 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-60"
                 >
-                  {saving ? "Saving..." : form.id ? "Save Changes" : "Publish Job"}
+                  {saving
+                    ? t("employerJobs.saving")
+                    : form.id
+                      ? t("employerJobs.saveChanges")
+                      : t("employerJobs.publishJob")}
                 </button>
               </div>
             </form>

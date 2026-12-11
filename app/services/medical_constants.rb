@@ -43,4 +43,52 @@ module MedicalConstants
     "training_support" => "CME / Training Support",
     "relocation_support" => "Relocation Assistance"
   }.freeze
+
+  module_function
+
+  def prefecture_label(key)
+    return "" if key.blank?
+
+    I18n.t("medlink.prefectures.#{key}", default: key)
+  end
+
+  def facility_type_label(key)
+    I18n.t("medlink.facility_types.#{key}", default: FACILITY_TYPES[key] || key.to_s)
+  end
+
+  def employment_type_label(key)
+    I18n.t("medlink.employment_types.#{key}", default: EMPLOYMENT_TYPES[key] || key.to_s)
+  end
+
+  def feature_tag_label(key)
+    I18n.t("medlink.feature_tags.#{key}", default: FEATURE_TAGS[key] || key.to_s)
+  end
+
+  def occupation_name(occupation)
+    return nil unless occupation
+
+    I18n.t("medlink.occupations.#{occupation.slug}.name", default: occupation.name)
+  end
+
+  def occupation_description(occupation)
+    return nil unless occupation
+
+    I18n.t("medlink.occupations.#{occupation.slug}.description", default: occupation.description)
+  end
+
+  def prefecture_options
+    PREFECTURES.map { |k| { value: k, label: prefecture_label(k) } }
+  end
+
+  def facility_type_options
+    FACILITY_TYPES.keys.map { |k| { value: k, label: facility_type_label(k) } }
+  end
+
+  def employment_type_options
+    EMPLOYMENT_TYPES.keys.map { |k| { value: k, label: employment_type_label(k) } }
+  end
+
+  def feature_tag_options
+    FEATURE_TAGS.keys.map { |k| { value: k, label: feature_tag_label(k) } }
+  end
 end

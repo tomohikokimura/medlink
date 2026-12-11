@@ -1,27 +1,27 @@
-# Idempotent seed data for MedLink (Medical Job Board & Matching Platform)
-puts "==> Seeding MedLink medical domain data..."
+# Idempotent seed data for MedLink (医療・介護求人・スカウトマッチングプラットフォーム)
+puts "==> Seeding MedLink medical domain data (Japanese primary)..."
 
 OCCUPATIONS_DATA = [
-  { slug: "physician", name: "Physician / Doctor", category: "medical", display_order: 1,
-    description: "Attending physicians, specialists, hospitalists, and outpatient clinic doctors." },
-  { slug: "nurse", name: "Registered Nurse (RN)", category: "medical", display_order: 2,
-    description: "Ward, ICU, ER, operating room, outpatient, and home-visit nurses." },
-  { slug: "pharmacist", name: "Pharmacist", category: "pharmacy", display_order: 3,
-    description: "Hospital pharmacists, dispensing pharmacy specialists, and clinical pharmacology." },
-  { slug: "dentist", name: "Dentist", category: "dental", display_order: 4,
-    description: "General dentistry, orthodontics, oral surgery, and pediatric dentistry." },
-  { slug: "dental_hygienist", name: "Dental Hygienist", category: "dental", display_order: 5,
-    description: "Preventive oral care, periodontal maintenance, and patient hygiene education." },
-  { slug: "physical_therapist", name: "Physical Therapist (PT)", category: "rehabilitation", display_order: 6,
-    description: "Orthopedic, neurological, cardiopulmonary, and sports rehabilitation." },
-  { slug: "occupational_therapist", name: "Occupational Therapist (OT)", category: "rehabilitation", display_order: 7,
-    description: "ADL recovery, cognitive rehabilitation, and community reintegration." },
-  { slug: "clinical_lab_tech", name: "Clinical Lab Technician", category: "diagnostics", display_order: 8,
-    description: "Hematology, microbiology, pathology, and physiological diagnostics (ECG/ultrasound)." },
-  { slug: "radiologic_tech", name: "Radiologic Technologist", category: "diagnostics", display_order: 9,
-    description: "CT, MRI, X-ray, mammography, and interventional radiology imaging." },
-  { slug: "care_worker", name: "Certified Care Worker", category: "nursing_care", display_order: 10,
-    description: "Elderly care, assisted living support, and multidisciplinary long-term care." }
+  { slug: "physician", name: "医師", category: "medical", display_order: 1,
+    description: "総合内科・外科・小児科・精神科などの病院勤務医・クリニック医師・非常勤医師" },
+  { slug: "nurse", name: "看護師", category: "medical", display_order: 2,
+    description: "病棟・ICU・救急・手術室・外来・訪問看護などの正看護師・准看護師" },
+  { slug: "pharmacist", name: "薬剤師", category: "pharmacy", display_order: 3,
+    description: "調剤薬局・病院薬剤師・在宅医療・ドラッグストアの薬剤師" },
+  { slug: "dentist", name: "歯科医師", category: "dental", display_order: 4,
+    description: "一般歯科・矯正歯科・口腔外科・小児歯科・訪問歯科の歯科医師" },
+  { slug: "dental_hygienist", name: "歯科衛生士", category: "dental", display_order: 5,
+    description: "予防歯科・歯周病メンテナンス・保健指導を担う歯科衛生士" },
+  { slug: "physical_therapist", name: "理学療法士（PT）", category: "rehabilitation", display_order: 6,
+    description: "整形外科・脳血管・心大血管・回復期・スポーツリハビリテーション" },
+  { slug: "occupational_therapist", name: "作業療法士（OT）", category: "rehabilitation", display_order: 7,
+    description: "ADL回復支援・高次脳機能リハビリ・在宅復帰支援" },
+  { slug: "clinical_lab_tech", name: "臨床検査技師", category: "diagnostics", display_order: 8,
+    description: "検体検査・生理機能検査（エコー・心電図）・病理検査" },
+  { slug: "radiologic_tech", name: "診療放射線技師", category: "diagnostics", display_order: 9,
+    description: "CT・MRI・一般撮影・マンモグラフィ・血管造影などの画像診断" },
+  { slug: "care_worker", name: "介護職・介護福祉士", category: "nursing_care", display_order: 10,
+    description: "特別養護老人ホーム・介護老人保健施設・病院介護・訪問介護" }
 ].freeze
 
 occupations = {}
@@ -36,408 +36,457 @@ def upsert_user(email:, full_name:, role:)
   user = User.find_or_initialize_by(email: email)
   user.full_name = full_name
   user.role = role
+  user.locale = "ja"
   user.password = "password123" if user.new_record?
   user.save!
   user
 end
 
 # Employers
-emp_minato = upsert_user(email: "employer@minato-med.jp", full_name: "Haruka Shimizu (Minato Medical HR)", role: "employer")
-emp_sakura = upsert_user(email: "hr@sakura-pharma.jp", full_name: "Taro Fujimoto (Sakura Pharmacy HR)", role: "employer")
-emp_yokohama = upsert_user(email: "recruiting@yokohama-rehab.jp", full_name: "Emi Aoki (Yokohama Rehab Recruiting)", role: "employer")
-emp_hakata = upsert_user(email: "admin@hakata-dental.jp", full_name: "Ryohei Mori (Hakata Smile Director)", role: "employer")
+emp_minato = upsert_user(email: "employer@minato-med.jp", full_name: "清水 遥（港区総合医療センター 採用担当）", role: "employer")
+emp_sakura = upsert_user(email: "hr@sakura-pharma.jp", full_name: "藤本 太郎（さくら調剤薬局グループ 人事部）", role: "employer")
+emp_yokohama = upsert_user(email: "recruiting@yokohama-rehab.jp", full_name: "青木 恵美（横浜ベイリハビリ病院 採用課）", role: "employer")
+emp_hakata = upsert_user(email: "admin@hakata-dental.jp", full_name: "森 亮平（博多スマイル歯科 院長）", role: "employer")
 
-# Facilities
-minato_hospital = Facility.find_or_initialize_by(user: emp_minato, name: "Minato General Medical Center")
-minato_hospital.update!(
-  facility_type: "hospital",
-  prefecture: "Tokyo",
-  city: "Minato-ku",
-  address_line: "2-14-8 Shiba-koen, Minato-ku, Tokyo",
-  nearest_station: "Onarimon Station (3 min walk)",
-  bed_count: 380,
-  staff_count: 720,
-  website_url: "https://minato-med.example.jp",
-  description: "Acute-care regional medical center providing 24/7 emergency medicine, cardiovascular care, internal medicine, and advanced diagnostics with strong nurse-to-patient ratios (7:1).",
-  verified: true
+# Facilities (upsert by user so re-seeding updates existing English facilities cleanly)
+def upsert_facility(user:, attrs:)
+  facility = user.facilities.order(:id).first || user.facilities.build
+  facility.update!(attrs)
+  facility
+end
+
+minato_hospital = upsert_facility(
+  user: emp_minato,
+  attrs: {
+    name: "港区総合医療センター",
+    facility_type: "hospital",
+    prefecture: "Tokyo",
+    city: "港区",
+    address_line: "東京都港区芝公園2-14-8",
+    nearest_station: "都営三田線 御成門駅 徒歩3分",
+    bed_count: 380,
+    staff_count: 720,
+    website_url: "https://minato-med.example.jp",
+    description: "24時間救急・循環器・総合内科・高度画像診断を担う地域中核の急性期総合病院です。看護配置7対1を維持し、電子カルテ・24時間院内託児所・教育プリセプター制度を完備しています。",
+    verified: true
+  }
 )
 
-sakura_pharmacy = Facility.find_or_initialize_by(user: emp_sakura, name: "Sakura Dispensing Pharmacy Umeda")
-sakura_pharmacy.update!(
-  facility_type: "pharmacy",
-  prefecture: "Osaka",
-  city: "Kita-ku, Osaka",
-  address_line: "1-8-22 Umeda, Kita-ku, Osaka",
-  nearest_station: "Osaka-Umeda Station (4 min walk)",
-  bed_count: 0,
-  staff_count: 42,
-  website_url: "https://sakura-pharma.example.jp",
-  description: "Modern dispensing and home-care pharmacy network focused on oncology support, electronic medication records, and zero-overtime shift design.",
-  verified: true
+sakura_pharmacy = upsert_facility(
+  user: emp_sakura,
+  attrs: {
+    name: "さくら調剤薬局 梅田本店",
+    facility_type: "pharmacy",
+    prefecture: "Osaka",
+    city: "大阪市北区",
+    address_line: "大阪府大阪市北区梅田1-8-22",
+    nearest_station: "阪急 大阪梅田駅 徒歩4分",
+    bed_count: 0,
+    staff_count: 42,
+    website_url: "https://sakura-pharma.example.jp",
+    description: "外来がん化学療法サポートと在宅医療（居宅療養管理指導）に強みを持つ調剤薬局です。自動分包機・クラウド電子薬歴を導入し、残業ほぼゼロのシフト体制を実現しています。",
+    verified: true
+  }
 )
 
-yokohama_rehab = Facility.find_or_initialize_by(user: emp_yokohama, name: "Yokohama Bay Rehabilitation & Orthopedics")
-yokohama_rehab.update!(
-  facility_type: "rehab_center",
-  prefecture: "Kanagawa",
-  city: "Nishi-ku, Yokohama",
-  address_line: "3-5-1 Minatomirai, Nishi-ku, Yokohama",
-  nearest_station: "Minatomirai Station (5 min walk)",
-  bed_count: 120,
-  staff_count: 195,
-  website_url: "https://yokohama-rehab.example.jp",
-  description: "Kaifukuki (convalescent) rehabilitation hospital and outpatient sports orthopedics center with multidisciplinary PT, OT, and nursing teams.",
-  verified: true
+yokohama_rehab = upsert_facility(
+  user: emp_yokohama,
+  attrs: {
+    name: "横浜ベイ リハビリテーション・整形外科病院",
+    facility_type: "rehab_center",
+    prefecture: "Kanagawa",
+    city: "横浜市西区",
+    address_line: "神奈川県横浜市西区みなとみらい3-5-1",
+    nearest_station: "みなとみらい駅 徒歩5分",
+    bed_count: 120,
+    staff_count: 195,
+    website_url: "https://yokohama-rehab.example.jp",
+    description: "回復期リハビリテーション病棟とスポーツ整形外来を併設する専門病院です。医師・看護師・PT・OT・介護福祉士が多職種チームで在宅復帰を支援しています。",
+    verified: true
+  }
 )
 
-hakata_dental = Facility.find_or_initialize_by(user: emp_hakata, name: "Hakata Smile Dental & Preventive Clinic")
-hakata_dental.update!(
-  facility_type: "dental_clinic",
-  prefecture: "Fukuoka",
-  city: "Hakata-ku, Fukuoka",
-  address_line: "2-3-10 Hakata Ekimae, Hakata-ku, Fukuoka",
-  nearest_station: "Hakata Station (2 min walk)",
-  bed_count: 0,
-  staff_count: 24,
-  website_url: "https://hakata-dental.example.jp",
-  description: "Digital-first preventive and cosmetic dental clinic with dedicated hygiene suites, CBCT imaging, and full weekends-off rotation options.",
-  verified: true
+hakata_dental = upsert_facility(
+  user: emp_hakata,
+  attrs: {
+    name: "博多スマイル歯科・予防クリニック",
+    facility_type: "dental_clinic",
+    prefecture: "Fukuoka",
+    city: "福岡市博多区",
+    address_line: "福岡県福岡市博多区博多駅前2-3-10",
+    nearest_station: "JR博多駅 徒歩2分",
+    bed_count: 0,
+    staff_count: 24,
+    website_url: "https://hakata-dental.example.jp",
+    description: "予防歯科とデジタル審美治療に注力する駅近クリニックです。口腔内スキャナー（iTero）・歯科用CT・個室メンテナンスルームを完備し、残業なし・週休2.5日を実現しています。",
+    verified: true
+  }
 )
 
 # Job Seekers
-seeker_nurse = upsert_user(email: "nurse@example.com", full_name: "Hana Sato", role: "seeker")
+seeker_nurse = upsert_user(email: "nurse@example.com", full_name: "佐藤 花", role: "seeker")
 seeker_nurse.seeker_profile.update!(
   primary_occupation: occupations["nurse"],
-  headline: "Acute Care & ICU Registered Nurse (6 years experience)",
-  bio: "Dedicated Registered Nurse with 6 years in tertiary acute care and ICU wards. Experienced in ventilator management, triage, and mentoring junior nurses. Seeking a well-staffed Tokyo/Kanagawa hospital or daytime outpatient role.",
+  headline: "急性期病棟・ICU経験6年の正看護師（ACLS取得）",
+  bio: "三次救急・ICU病棟で6年間勤務し、人工呼吸器管理・周術期看護・新人プリセプターを担当してきました。都内・神奈川エリアで7対1体制の急性期病院、または日勤中心の外来・リハビリ病院での活躍を希望しています。",
   years_experience: 6,
   licenses: [
-    { "name" => "Registered Nurse (RN)", "year" => 2020 },
-    { "name" => "BLS / ACLS Provider", "year" => 2024 }
+    { "name" => "正看護師免許", "year" => 2020 },
+    { "name" => "BLS / ACLS プロバイダー", "year" => 2024 }
   ],
   work_history: [
-    { "facility" => "Shibuya Central Hospital", "role" => "ICU Staff Nurse", "period" => "2022 - Present", "summary" => "Managed critically ill post-op and cardiac patients in a 16-bed ICU." },
-    { "facility" => "Meguro General Hospital", "role" => "Surgical Ward Nurse", "period" => "2020 - 2022", "summary" => "Pre/post-operative care and discharge planning." }
+    { "facility" => "渋谷中央病院", "role" => "ICU病棟 看護師", "period" => "2022年4月〜現在", "summary" => "16床のICUにて心臓血管外科術後・重症患者の集中治療看護を担当。" },
+    { "facility" => "目黒総合病院", "role" => "外科病棟 看護師", "period" => "2020年4月〜2022年3月", "summary" => "周術期看護および退院支援カンファレンスを担当。" }
   ],
   preferred_prefectures: %w[Tokyo Kanagawa],
   preferred_employment_types: %w[full_time],
   desired_salary_min: 5_500_000,
   scoutable: true,
-  available_from: "Within 1 month"
+  available_from: "1ヶ月以内"
 )
 
-seeker_doctor = upsert_user(email: "doctor@example.com", full_name: "Dr. Kenji Takahashi", role: "seeker")
+seeker_doctor = upsert_user(email: "doctor@example.com", full_name: "高橋 健司（医師）", role: "seeker")
 seeker_doctor.seeker_profile.update!(
   primary_occupation: occupations["physician"],
-  headline: "Board-Certified Internal Medicine Physician (9 years clinical experience)",
-  bio: "Specialist in general internal medicine and diabetes/endocrinology outpatient care. Looking for a 4-day or 4.5-day work week with no overnight call duties in Greater Tokyo.",
+  headline: "日本内科学会 総合内科専門医（臨床経験9年）",
+  bio: "一般内科・糖尿病内分泌外来を中心に9年間の臨床経験があります。首都圏エリアで週4日〜4.5日勤務・当直なしの常勤またはスポット勤務を希望しています。",
   years_experience: 9,
   licenses: [
-    { "name" => "Medical Doctor (MD) License", "year" => 2017 },
-    { "name" => "Board Certified Internist (JSIM)", "year" => 2021 }
+    { "name" => "医師免許", "year" => 2017 },
+    { "name" => "日本内科学会 認定内科医・総合内科専門医", "year" => 2021 }
   ],
   work_history: [
-    { "facility" => "Tokyo Metropolitan Medical Center", "role" => "Attending Internist", "period" => "2021 - Present", "summary" => "Outpatient clinic lead and inpatient consult service." }
+    { "facility" => "東京都立総合医療センター", "role" => "内科 医長", "period" => "2021年4月〜現在", "summary" => "外来診療および入院コンサルテーション・初期研修医指導を担当。" }
   ],
   preferred_prefectures: %w[Tokyo Kanagawa Chiba],
   preferred_employment_types: %w[full_time locum],
   desired_salary_min: 15_000_000,
   scoutable: true,
-  available_from: "Within 3 months"
+  available_from: "3ヶ月以内"
 )
 
-seeker_pharm = upsert_user(email: "pharmacist@example.com", full_name: "Yuki Nakamura", role: "seeker")
+seeker_pharm = upsert_user(email: "pharmacist@example.com", full_name: "中村 優希", role: "seeker")
 seeker_pharm.seeker_profile.update!(
   primary_occupation: occupations["pharmacist"],
-  headline: "Dispensing & Home-Care Pharmacist (5 years experience)",
-  bio: "Licensed pharmacist skilled in multidisciplinary home medication management, geriatric polypharmacy review, and patient counseling.",
+  headline: "調剤・在宅医療経験5年の管理薬剤師",
+  bio: "多科応需の門前薬局にて1日80枚以上の処方箋対応および個人宅・施設への在宅訪問服薬指導を経験。関西圏で土日祝休み・残業少なめの職場を探しています。",
   years_experience: 5,
   licenses: [
-    { "name" => "National Pharmacist License", "year" => 2021 },
-    { "name" => "Certified Training Pharmacist", "year" => 2025 }
+    { "name" => "薬剤師免許", "year" => 2021 },
+    { "name" => "研修認定薬剤師", "year" => 2025 }
   ],
   work_history: [
-    { "facility" => "Kansai Wellness Pharmacy", "role" => "Senior Pharmacist", "period" => "2021 - Present", "summary" => "Handled 80+ prescriptions/day and led home-visit pharmacy rounds." }
+    { "facility" => "関西ウェルネス薬局", "role" => "主任薬剤師", "period" => "2021年4月〜現在", "summary" => "処方監査・服薬指導および多職種連携の在宅訪問業務を統括。" }
   ],
   preferred_prefectures: %w[Osaka Hyogo Kyoto],
   preferred_employment_types: %w[full_time part_time],
   desired_salary_min: 5_800_000,
   scoutable: true,
-  available_from: "Immediate"
+  available_from: "即日可能"
 )
 
-seeker_pt = upsert_user(email: "pt@example.com", full_name: "Daiki Watanabe", role: "seeker")
+seeker_pt = upsert_user(email: "pt@example.com", full_name: "渡辺 大樹", role: "seeker")
 seeker_pt.seeker_profile.update!(
   primary_occupation: occupations["physical_therapist"],
-  headline: "Orthopedic & Sports Physical Therapist (4 years experience)",
-  bio: "Passionate about evidence-based post-operative knee/shoulder rehabilitation and gait recovery.",
+  headline: "運動器・スポーツリハビリ経験4年の理学療法士（PT）",
+  bio: "膝・肩関節術後の運動器リハビリテーションおよび歩行獲得支援に強みがあります。エビデンスに基づく勉強会が活発なリハビリ施設を希望しています。",
   years_experience: 4,
   licenses: [
-    { "name" => "Physical Therapist (PT) National License", "year" => 2022 }
+    { "name" => "理学療法士免許", "year" => 2022 }
   ],
   work_history: [
-    { "facility" => "Kawasaki Ortho Clinic", "role" => "Physical Therapist", "period" => "2022 - Present", "summary" => "Outpatient musculoskeletal rehabilitation." }
+    { "facility" => "川崎整形外科クリニック", "role" => "理学療法士", "period" => "2022年4月〜現在", "summary" => "外来運動器リハビリテーションおよびスポーツ復帰支援。" }
   ],
   preferred_prefectures: %w[Kanagawa Tokyo],
   preferred_employment_types: %w[full_time],
   desired_salary_min: 4_500_000,
   scoutable: true,
-  available_from: "Within 2 months"
+  available_from: "2ヶ月以内"
 )
 
-seeker_lab = upsert_user(email: "labtech@example.com", full_name: "Mina Kobayashi", role: "seeker")
+seeker_lab = upsert_user(email: "labtech@example.com", full_name: "小林 美奈", role: "seeker")
 seeker_lab.seeker_profile.update!(
   primary_occupation: occupations["clinical_lab_tech"],
-  headline: "Clinical Laboratory Technician — Ultrasound & Hematology",
-  bio: "3 years performing abdominal/cardiac ultrasound and automated hematology diagnostics.",
+  headline: "超音波検査士資格保有の臨床検査技師（経験3年）",
+  bio: "腹部・心エコー検査、心電図などの生理機能検査および生化学・血液検査を担当しています。都内・千葉エリアで日勤常勤を探しています。",
   years_experience: 3,
   licenses: [
-    { "name" => "Clinical Laboratory Technologist License", "year" => 2023 },
-    { "name" => "Registered Medical Sonographer", "year" => 2025 }
+    { "name" => "臨床検査技師免許", "year" => 2023 },
+    { "name" => "超音波検査士（消化器）", "year" => 2025 }
   ],
   work_history: [
-    { "facility" => "Chiba Diagnostic Lab", "role" => "Clinical Lab Tech", "period" => "2023 - Present", "summary" => "Physiological testing and specimen analysis." }
+    { "facility" => "千葉メディカル検査センター", "role" => "臨床検査技師", "period" => "2023年4月〜現在", "summary" => "生理機能検査および検体検査業務。" }
   ],
   preferred_prefectures: %w[Tokyo Chiba Saitama],
   preferred_employment_types: %w[full_time contract],
   desired_salary_min: 4_200_000,
   scoutable: true,
-  available_from: "Open to offers"
+  available_from: "良い求人があれば"
 )
 
-# Job Postings
-JOBS_DATA = [
+# Refresh job postings cleanly (avoid duplicate old English seed titles if re-seeding)
+SEED_JOBS_DATA = [
   {
+    key: "minato_icu_nurse",
     facility: minato_hospital,
     occupation: occupations["nurse"],
-    title: "ICU / Acute Care Registered Nurse (7:1 Staffing Ratio, Housing Allowance)",
+    title: "ICU・急性期病棟 看護師（看護配置7対1／住宅手当・24h託児所完備）",
     employment_type: "full_time",
     salary_min: 5_400_000,
     salary_max: 6_800_000,
     prefecture: "Tokyo",
-    city: "Minato-ku",
-    nearest_station: "Onarimon Station (3 min walk)",
-    description: "Join our 16-bed ICU and acute surgical team at Minato General Medical Center. We maintain a strict 7:1 nursing ratio, electronic bedside charting, and structured preceptorship for nurses transitioning into critical care.",
-    requirements: "Active Japanese Registered Nurse (RN) license. At least 1 year of ward or acute care experience preferred; return-to-work nurses supported with a 4-week refresher.",
-    working_hours: "2-shift rotation: Day 08:30–17:00 / Night 16:30–09:00 (avg 4 night shifts/month)",
-    holidays: "124 days/year (4 weeks / 8+ days off, paid summer & New Year leave)",
-    benefits: "Nurse dormitory or ¥45,000/mo housing subsidy, on-site 24h childcare, full social insurance, paid conference/ACLS tuition.",
+    city: "港区",
+    nearest_station: "御成門駅 徒歩3分",
+    description: "16床のICUおよび急性期外科病棟での看護業務です。看護配置7対1を手厚く維持し、電子カルテ・チームナーシング体制を採用。クリティカルケア領域へのステップアップ研修も充実しています。",
+    requirements: "正看護師免許をお持ちの方。病棟経験1年以上歓迎（ブランクのある方も4週間の復職支援プログラムあり）。",
+    working_hours: "2交代制：日勤 08:30〜17:00 ／ 夜勤 16:30〜09:00（夜勤月4回程度）",
+    holidays: "年間休日124日（4週8休以上＋夏季・年末年始休暇）",
+    benefits: "看護師寮または住宅手当月4.5万円、24時間院内託児所、社会保険完備、ACLS・学会参加費補助。",
     feature_tags: %w[near_station childcare_support housing_allowance training_support high_salary],
     views_count: 248
   },
   {
+    key: "minato_physician",
     facility: minato_hospital,
     occupation: occupations["physician"],
-    title: "Internal Medicine Attending Physician — 4.5-Day Week, No Overnight Call",
+    title: "総合内科 常勤医師（週4.5日勤務・当直なし・年俸1,500万〜2,000万円）",
     employment_type: "full_time",
     salary_min: 15_000_000,
     salary_max: 20_000_000,
     prefecture: "Tokyo",
-    city: "Minato-ku",
-    nearest_station: "Onarimon Station (3 min walk)",
-    description: "Lead outpatient general internal medicine clinics and collaborate on multidisciplinary inpatient consults. Dedicated medical clerks handle charting so physicians can focus on clinical judgment and patient care.",
-    requirements: "Active Medical Doctor (MD) license. 3+ years post-residency clinical experience in Internal Medicine or Family Medicine.",
-    working_hours: "08:45–17:15 (4.5 days/week, flexible research half-day available)",
-    holidays: "Weekends, National Holidays, 125+ annual days off",
-    benefits: "Annual CME grant (¥300,000), malpractice coverage, relocation support, retirement pension.",
+    city: "港区",
+    nearest_station: "御成門駅 徒歩3分",
+    description: "一般内科外来および多職種連携の病棟コンサルテーションをご担当いただきます。医師事務作業補助者（クラーク）を全診察室に配置し、診療に集中できる環境です。",
+    requirements: "医師免許（初期研修修了後3年以上、内科専門医・総合診療専門医歓迎）。",
+    working_hours: "08:45〜17:15（週4.5日勤務、研究日設定可・当直なし）",
+    holidays: "土日祝休み・年間休日125日以上",
+    benefits: "学会・研修費年30万円支給、医師賠償責任保険加入、転居費用補助、退職金制度。",
     feature_tags: %w[weekends_off near_station no_night_shift high_salary training_support relocation_support],
     views_count: 312
   },
   {
+    key: "minato_lab_tech",
     facility: minato_hospital,
     occupation: occupations["clinical_lab_tech"],
-    title: "Clinical Laboratory Technician (Cardiac & Abdominal Ultrasound Focus)",
+    title: "臨床検査技師（心エコー・腹部エコー中心／土日祝休み・残業月8h未満）",
     employment_type: "full_time",
     salary_min: 4_300_000,
     salary_max: 5_600_000,
     prefecture: "Tokyo",
-    city: "Minato-ku",
-    nearest_station: "Onarimon Station (3 min walk)",
-    description: "Operate high-resolution echocardiography, ECG, and automated hematology analyzers in our central diagnostics wing. Minimal on-call rotation and strong support for sonographer board certification.",
-    requirements: "Clinical Laboratory Technologist national license. Ultrasound experience strongly welcomed.",
-    working_hours: "08:30–17:00 (avg overtime < 8 hrs/month)",
-    holidays: "Weekends & Holidays off (122 days/year)",
-    benefits: "Certification exam reimbursement, commuter pass, cafeteria subsidy, annual bonus (4.2 months).",
+    city: "港区",
+    nearest_station: "御成門駅 徒歩3分",
+    description: "中央検査部にて心エコー・腹部エコー・心電図・自動分析装置を用いた検体検査を担当します。超音波検査士の資格取得支援・症例検討会が充実しています。",
+    requirements: "臨床検査技師免許。エコー経験者優遇。",
+    working_hours: "08:30〜17:00（平均残業8時間未満／月）",
+    holidays: "完全週休2日制（土日祝）・年間休日122日",
+    benefits: "賞与年2回（計4.2ヶ月分）、資格取得支援、交通費全額支給、職員食堂あり。",
     feature_tags: %w[weekends_off near_station no_night_shift training_support],
     views_count: 145
   },
   {
+    key: "minato_rad_tech",
     facility: minato_hospital,
     occupation: occupations["radiologic_tech"],
-    title: "Radiologic Technologist — 3T MRI & Dual-Source CT Diagnostics",
+    title: "診療放射線技師（3.0T MRI・最新CT導入／新卒・未経験相談可）",
     employment_type: "full_time",
     salary_min: 4_600_000,
     salary_max: 6_100_000,
     prefecture: "Tokyo",
-    city: "Minato-ku",
-    nearest_station: "Onarimon Station (3 min walk)",
-    description: "Perform diagnostic imaging across two 3.0T MRI scanners, dual-source CT, and digital radiography in collaboration with board-certified radiologists.",
-    requirements: "Radiologic Technologist license. New graduates and experienced CT/MRI technologists welcome.",
-    working_hours: "08:30–17:00 (occasional weekend standby with compensatory day off)",
-    holidays: "120 days/year",
-    benefits: "Housing allowance, annual bonus, radiation health monitoring, conference support.",
+    city: "港区",
+    nearest_station: "御成門駅 徒歩3分",
+    description: "3.0テスラMRI2台・デュアルソースCT・デジタル一般撮影装置を用いた高度画像診断業務です。放射線科専門医と連携しスキルアップできます。",
+    requirements: "診療放射線技師免許（新卒・第2新卒およびCT/MRI経験者いずれも歓迎）。",
+    working_hours: "08:30〜17:00（週末待機は代休完全取得）",
+    holidays: "年間休日120日",
+    benefits: "住宅手当、賞与年2回、放射線健康管理、学会参加補助。",
     feature_tags: %w[near_station no_experience_ok housing_allowance training_support],
     views_count: 129
   },
   {
+    key: "sakura_pharm_ft",
     facility: sakura_pharmacy,
     occupation: occupations["pharmacist"],
-    title: "Managing & Dispensing Pharmacist — Zero Overtime, Weekends Off",
+    title: "調剤・在宅医療 薬剤師（完全土日祝休み・残業ほぼなし・年収580万〜740万円）",
     employment_type: "full_time",
     salary_min: 5_800_000,
     salary_max: 7_400_000,
     prefecture: "Osaka",
-    city: "Kita-ku, Osaka",
-    nearest_station: "Osaka-Umeda Station (4 min walk)",
-    description: "Dispense prescriptions from adjacent internal medicine and oncology clinics using automated tablet counters and cloud medication history. Participate in multidisciplinary home-care rounds twice a week.",
-    requirements: "Japanese National Pharmacist License. 2+ years dispensing or hospital pharmacy experience preferred.",
-    working_hours: "09:00–18:00 (Mon–Fri, average overtime < 3 hrs/month)",
-    holidays: "Complete 2-day weekend (Sat/Sun/Holidays), 126 days/year",
-    benefits: "E-learning CPE tuition covered 100%, childcare leave return bonus, commuter allowance up to ¥50,000/mo.",
+    city: "大阪市北区",
+    nearest_station: "大阪梅田駅 徒歩4分",
+    description: "隣接する内科・腫瘍内科クリニックの処方箋応需と、週2回の在宅訪問服薬指導を担当します。最新の自動監査システムにより安全かつ定時退社できる体制です。",
+    requirements: "薬剤師免許をお持ちの方（調剤または病院薬剤師経験2年以上優遇）。",
+    working_hours: "09:00〜18:00（月〜金、平均残業3時間未満／月）",
+    holidays: "完全週休2日制（土日祝）・年間休日126日",
+    benefits: "認定薬剤師eラーニング費用全額負担、育休復帰お祝い金、通勤手当月5万円まで。",
     feature_tags: %w[weekends_off near_station no_night_shift high_salary childcare_support return_welcome],
     views_count: 215
   },
   {
+    key: "sakura_pharm_pt",
     facility: sakura_pharmacy,
     occupation: occupations["pharmacist"],
-    title: "Part-Time Pharmacist (Flexible 2–3 Days/Week, Return-to-Work Welcome)",
+    title: "パート薬剤師（週2〜3日・16時上がり可／ブランク歓迎）",
     employment_type: "part_time",
     salary_min: 2_800_000,
     salary_max: 3_600_000,
     prefecture: "Osaka",
-    city: "Kita-ku, Osaka",
-    nearest_station: "Osaka-Umeda Station (4 min walk)",
-    description: "Flexible daytime shifts ideal for pharmacists balancing family commitments or returning after a career break. Pair-dispensing onboarding for your first month.",
-    requirements: "National Pharmacist License. Career gap / return-to-work applicants warmly welcomed.",
-    working_hours: "09:30–16:00 (2–3 days/week selectable)",
-    holidays: "Weekends & Holidays off",
-    benefits: "Hourly equivalent ¥2,800–¥3,200, full commuting stipend, prorated paid vacation.",
+    city: "大阪市北区",
+    nearest_station: "大阪梅田駅 徒歩4分",
+    description: "子育てやご家庭と両立しやすい日勤シフトのパート募集です。入職後1ヶ月は先輩薬剤師とのペア監査でブランク復帰をしっかりサポートします。",
+    requirements: "薬剤師免許をお持ちの方（ブランクのある方も大歓迎）。",
+    working_hours: "09:30〜16:00（週2〜3日選択可）",
+    holidays: "土日祝休み",
+    benefits: "時給2,800〜3,200円相当、交通費全額支給、有給休暇法定通り付与。",
     feature_tags: %w[weekends_off near_station no_night_shift return_welcome childcare_support],
     views_count: 164
   },
   {
+    key: "yokohama_pt",
     facility: yokohama_rehab,
     occupation: occupations["physical_therapist"],
-    title: "Physical Therapist (PT) — Orthopedic & Post-Op Rehabilitation",
+    title: "理学療法士（PT）— 回復期・スポーツ整形リハビリ（年間研修補助10万円）",
     employment_type: "full_time",
     salary_min: 4_400_000,
     salary_max: 5_500_000,
     prefecture: "Kanagawa",
-    city: "Nishi-ku, Yokohama",
-    nearest_station: "Minatomirai Station (5 min walk)",
-    description: "Deliver one-on-one musculoskeletal and post-stroke rehabilitation in our bright waterfront rehab gym. Weekly case conferences with orthopedic surgeons and senior PTs.",
-    requirements: "Physical Therapist (PT) national license. New graduates and mid-career therapists both welcome.",
-    working_hours: "08:30–17:30 (60-min break, almost no overtime)",
-    holidays: "118 days/year (shift-based 2 days off/week + summer/winter leave)",
-    benefits: "Annual ¥100,000 external workshop budget, uniform provided, retirement plan.",
+    city: "横浜市西区",
+    nearest_station: "みなとみらい駅 徒歩5分",
+    description: "開放感あるみなとみらいのリハビリ室にて、整形外科術後・脳血管疾患患者様への個別リハビリテーションを実施。整形外科医との症例カンファレンスを毎週開催しています。",
+    requirements: "理学療法士免許（新卒・経験者ともに歓迎）。",
+    working_hours: "08:30〜17:30（休憩60分・残業ほぼなし）",
+    holidays: "年間休日118日（週休2日シフト制＋夏季・冬季休暇）",
+    benefits: "外部研修・資格取得費 年10万円補助、制服貸与、退職金制度。",
     feature_tags: %w[near_station no_night_shift no_experience_ok training_support],
     views_count: 190
   },
   {
+    key: "yokohama_ot",
     facility: yokohama_rehab,
     occupation: occupations["occupational_therapist"],
-    title: "Occupational Therapist (OT) — Convalescent Rehab & ADL Recovery",
+    title: "作業療法士（OT）— 回復期病棟ADL支援・在宅復帰リハビリ",
     employment_type: "full_time",
     salary_min: 4_300_000,
     salary_max: 5_400_000,
     prefecture: "Kanagawa",
-    city: "Nishi-ku, Yokohama",
-    nearest_station: "Minatomirai Station (5 min walk)",
-    description: "Help patients regain independence in activities of daily living (ADL), cognitive function, and safe home transitions alongside PTs, speech therapists, and social workers.",
-    requirements: "Occupational Therapist (OT) national license.",
-    working_hours: "08:30–17:30",
-    holidays: "118 days/year",
-    benefits: "External seminar allowance, commuter pass, childcare subsidy.",
+    city: "横浜市西区",
+    nearest_station: "みなとみらい駅 徒歩5分",
+    description: "日常生活動作（ADL）の回復支援、高次脳機能訓練、退院前家屋評価などをPT・ST・MSWとチームで行います。",
+    requirements: "作業療法士免許をお持ちの方。",
+    working_hours: "08:30〜17:30",
+    holidays: "年間休日118日",
+    benefits: "外部セミナー補助、交通費全額支給、育児支援制度。",
     feature_tags: %w[near_station no_night_shift return_welcome childcare_support training_support],
     views_count: 112
   },
   {
+    key: "yokohama_nurse",
     facility: yokohama_rehab,
     occupation: occupations["nurse"],
-    title: "Day-Shift Outpatient & Rehab Nurse — No Night Shifts",
+    title: "日勤のみ外来・リハビリ看護師（夜勤なし・17:30定時退社）",
     employment_type: "full_time",
     salary_min: 4_800_000,
     salary_max: 5_700_000,
     prefecture: "Kanagawa",
-    city: "Nishi-ku, Yokohama",
-    nearest_station: "Minatomirai Station (5 min walk)",
-    description: "Support orthopedic outpatient clinics and coordinate patient discharge plans with our rehabilitation specialists. Zero overnight shifts and predictable 17:30 finish.",
-    requirements: "Registered Nurse (RN) license. Outpatient or ward background welcome.",
-    working_hours: "08:30–17:30 (no night shifts)",
-    holidays: "120 days/year (Sundays + 1 weekday off)",
-    benefits: "Full social insurance, annual bonus 4.0 months, return-to-work mentorship.",
+    city: "横浜市西区",
+    nearest_station: "みなとみらい駅 徒歩5分",
+    description: "整形外科外来および退院支援調整を担当する日勤常勤ポジションです。夜勤なし・残業少なめでワークライフバランスを重視される看護師に最適です。",
+    requirements: "正看護師免許（外来・病棟経験不問、ブランク可）。",
+    working_hours: "08:30〜17:30（夜勤なし）",
+    holidays: "年間休日120日（日曜＋平日1日休み）",
+    benefits: "社会保険完備、賞与年2回（計4.0ヶ月分）、復職メンター制度。",
     feature_tags: %w[near_station no_night_shift return_welcome childcare_support],
     views_count: 204
   },
   {
+    key: "yokohama_care",
     facility: yokohama_rehab,
     occupation: occupations["care_worker"],
-    title: "Certified Care Worker — Rehabilitation Ward Multidisciplinary Support",
+    title: "介護福祉士・看護助手（回復期病棟／無資格・未経験可／資格取得支援）",
     employment_type: "full_time",
     salary_min: 3_600_000,
     salary_max: 4_400_000,
     prefecture: "Kanagawa",
-    city: "Nishi-ku, Yokohama",
-    nearest_station: "Minatomirai Station (5 min walk)",
-    description: "Partner closely with nurses and therapists to assist recovering patients with mobility, meals, and daily wellness using modern patient-lift equipment.",
-    requirements: "Certified Care Worker (Kaigo Fukushishi) or Care Worker Initial Training preferred; motivated beginners accepted.",
-    working_hours: "Shift rotation (Early 07:30–16:30 / Day 08:30–17:30 / Late 10:30–19:30)",
-    holidays: "116 days/year",
-    benefits: "Qualification sponsorship, meal subsidy, housing allowance.",
+    city: "横浜市西区",
+    nearest_station: "みなとみらい駅 徒歩5分",
+    description: "看護師・リハビリスタッフと連携し、回復期の患者様の移乗・食事・入浴などの生活支援を行います。最新リフト機器導入で身体的負担を軽減しています。",
+    requirements: "介護福祉士または初任者研修歓迎（未経験の方も丁寧に指導します）。",
+    working_hours: "シフト制（早番 07:30〜16:30 ／ 日勤 08:30〜17:30 ／ 遅番 10:30〜19:30）",
+    holidays: "年間休日116日",
+    benefits: "介護福祉士実務者研修費用補助、食事補助、住宅手当。",
     feature_tags: %w[near_station no_experience_ok housing_allowance training_support],
     views_count: 98
   },
   {
+    key: "hakata_dentist",
     facility: hakata_dental,
     occupation: occupations["dentist"],
-    title: "Associate Dentist — Preventive, Prosthodontics & Digital Aligners",
+    title: "勤務歯科医師（予防・補綴・マウスピース矯正／最低保証＋歩合・転居支援）",
     employment_type: "full_time",
     salary_min: 9_000_000,
     salary_max: 14_500_000,
     prefecture: "Fukuoka",
-    city: "Hakata-ku, Fukuoka",
-    nearest_station: "Hakata Station (2 min walk)",
-    description: "Practice comprehensive general and aesthetic dentistry with iTero intraoral scanners, CBCT, and dedicated hygiene support. Minimum guarantee plus transparent percentage bonus.",
-    requirements: "Japanese Dental License (DDS). 1+ years post-internship experience preferred.",
-    working_hours: "09:30–18:30 (Mon–Fri, optional Saturday rotation with extra day off)",
-    holidays: "125 days/year (Weekends & Holidays off option)",
-    benefits: "Relocation package up to ¥400,000, external study group tuition, social insurance.",
+    city: "福岡市博多区",
+    nearest_station: "JR博多駅 徒歩2分",
+    description: "iTero口腔内スキャナー・歯科用CTを完備し、一般歯科から自費補綴・アライナー矯正まで幅広く診療できます。最低保証に加え透明性の高い歩合評価制度を採用。",
+    requirements: "歯科医師免許（臨床研修修了後1年以上優遇）。",
+    working_hours: "09:30〜18:30（月〜金、土曜シフト時は振替休日あり）",
+    holidays: "年間休日125日（土日祝休み選択可）",
+    benefits: "転居支度金最大40万円、外部勉強会費補助、社会保険完備。",
     feature_tags: %w[weekends_off near_station no_night_shift high_salary relocation_support training_support],
     views_count: 176
   },
   {
+    key: "hakata_dh",
     facility: hakata_dental,
     occupation: occupations["dental_hygienist"],
-    title: "Dental Hygienist — Dedicated Maintenance Suite, 18:30 Finish",
+    title: "歯科衛生士（完全個室メンテナンス45分枠・18:30退勤・週休2.5日）",
     employment_type: "full_time",
     salary_min: 3_800_000,
     salary_max: 4_700_000,
     prefecture: "Fukuoka",
-    city: "Hakata-ku, Fukuoka",
-    nearest_station: "Hakata Station (2 min walk)",
-    description: "45-minute dedicated periodontal maintenance slots with your own patient panel. AirFlow prophylaxis equipment and supportive 8-hygienist team.",
-    requirements: "Dental Hygienist license. New graduates and returning hygienists welcome.",
-    working_hours: "09:30–18:30 (no overtime)",
-    holidays: "Complete 2.5 days off/week (130 days/year)",
-    benefits: "Full social insurance, uniform & whitening benefits, paid seminars.",
+    city: "福岡市博多区",
+    nearest_station: "JR博多駅 徒歩2分",
+    description: "患者様1人あたり45分の担当衛生士制で、エアフローを用いた予防メンテナンスに専念できます。衛生士8名が在籍し、新卒・ブランク復帰も安心の環境です。",
+    requirements: "歯科衛生士免許（新卒・ブランクのある方も歓迎）。",
+    working_hours: "09:30〜18:30（残業ほぼゼロ）",
+    holidays: "完全週休2.5日制（年間休日130日）",
+    benefits: "社会保険完備、制服貸与・ホワイトニング社員特典、セミナー参加補助。",
     feature_tags: %w[weekends_off near_station no_night_shift no_experience_ok return_welcome],
     views_count: 158
   }
 ].freeze
 
+# Clean old seeded English jobs if present when re-running seeds on existing local DB
+old_english_titles = [
+  "ICU / Acute Care Registered Nurse (7:1 Staffing Ratio, Housing Allowance)",
+  "Internal Medicine Attending Physician — 4.5-Day Week, No Overnight Call",
+  "Clinical Laboratory Technician (Cardiac & Abdominal Ultrasound Focus)",
+  "Radiologic Technologist — 3T MRI & Dual-Source CT Diagnostics",
+  "Managing & Dispensing Pharmacist — Zero Overtime, Weekends Off",
+  "Part-Time Pharmacist (Flexible 2–3 Days/Week, Return-to-Work Welcome)",
+  "Physical Therapist (PT) — Orthopedic & Post-Op Rehabilitation",
+  "Occupational Therapist (OT) — Convalescent Rehab & ADL Recovery",
+  "Day-Shift Outpatient & Rehab Nurse — No Night Shifts",
+  "Certified Care Worker — Rehabilitation Ward Multidisciplinary Support",
+  "Associate Dentist — Preventive, Prosthodontics & Digital Aligners",
+  "Dental Hygienist — Dedicated Maintenance Suite, 18:30 Finish"
+]
+JobPosting.where(title: old_english_titles).destroy_all
+
 created_jobs = {}
-JOBS_DATA.each do |attrs|
-  job = JobPosting.find_or_initialize_by(facility: attrs[:facility], title: attrs[:title])
-  job.assign_attributes(attrs.merge(status: "published", published_at: Time.current - rand(1..14).days))
+SEED_JOBS_DATA.each do |attrs|
+  key = attrs[:key]
+  job_attrs = attrs.except(:key)
+  job = JobPosting.find_or_initialize_by(facility: job_attrs[:facility], title: job_attrs[:title])
+  job.assign_attributes(job_attrs.merge(status: "published", published_at: Time.current - rand(1..14).days))
   job.save!
-  created_jobs[attrs[:title]] = job
+  created_jobs[key] = job
 end
 
-# Sample Saved Job for Hana Sato (Nurse)
-day_nurse_job = created_jobs["Day-Shift Outpatient & Rehab Nurse — No Night Shifts"]
-icu_nurse_job = created_jobs["ICU / Acute Care Registered Nurse (7:1 Staffing Ratio, Housing Allowance)"]
-md_job = created_jobs["Internal Medicine Attending Physician — 4.5-Day Week, No Overnight Call"]
-pharm_job = created_jobs["Managing & Dispensing Pharmacist — Zero Overtime, Weekends Off"]
+day_nurse_job = created_jobs["yokohama_nurse"]
+icu_nurse_job = created_jobs["minato_icu_nurse"]
+md_job = created_jobs["minato_physician"]
+pharm_job = created_jobs["sakura_pharm_ft"]
 
 SavedJob.find_or_create_by!(user: seeker_nurse, job_posting: day_nurse_job)
 
@@ -446,13 +495,13 @@ unless Application.exists?(user: seeker_doctor, job_posting: md_job)
   ApplicationCreationService.call(
     user: seeker_doctor,
     job_posting: md_job,
-    cover_message: "Hello Minato General Medical Center team, I am a board-certified internist with 9 years of outpatient and hospital experience. I would love to discuss the 4.5-day Internal Medicine Attending role.",
-    desired_start_date: "Within 3 months"
+    cover_message: "港区総合医療センター 採用ご担当者様。総合内科専門医として9年間勤務しております高橋と申します。週4.5日・当直なしの内科常勤ポジションに強い関心があり応募いたしました。ぜひ一度お話しできれば幸いです。",
+    desired_start_date: "3ヶ月以内"
   )
   conv = Conversation.find_by(facility: minato_hospital, seeker: seeker_doctor, job_posting: md_job)
   conv&.messages&.create!(
     sender: emp_minato,
-    body: "Thank you for applying, Dr. Takahashi! Your background in internal medicine is an excellent match. Would you be available for a 30-minute video interview with our Chief of Medicine next Tuesday afternoon?"
+    body: "高橋先生、ご応募ありがとうございます！総合内科での豊富なご経験が当院の体制にぴったりだと感じております。来週火曜日の午後に内科部長との30分オンライン面談はいかがでしょうか？"
   )
 end
 
@@ -464,7 +513,7 @@ unless Scout.exists?(facility: minato_hospital, recipient: seeker_nurse, job_pos
     recipient: seeker_nurse,
     job_posting: icu_nurse_job,
     status: "sent",
-    message: "Hello! We reviewed your anonymized ICU & surgical nursing profile and were impressed by your 6 years of acute care and ACLS credentials. Our 7:1 staffed ICU at Minato General Medical Center would love to invite you for a casual hospital tour and interview."
+    message: "匿名プロフィールを拝見し、ICU・外科病棟での6年間のご経験とACLS資格に大変魅力を感じスカウトをお送りいたしました。看護配置7対1の当院ICU病棟の見学も兼ねて、まずはカジュアルにお話ししませんか？"
   )
 end
 
@@ -476,11 +525,11 @@ unless Scout.exists?(facility: sakura_pharmacy, recipient: seeker_pharm, job_pos
     recipient: seeker_pharm,
     job_posting: pharm_job,
     status: "sent",
-    message: "Hello! Your home-care pharmacy experience caught our eye. We are looking for a full-time pharmacist in Umeda with weekends off and zero overtime. Would you like to chat?"
+    message: "在宅訪問服薬指導のご経験を拝見しご連絡いたしました。梅田本店にて完全土日祝休み・残業ほぼなしの正職員薬剤師を募集しております。ぜひ詳細をお話しできれば幸いです。"
   )
   ScoutAcceptanceService.call(
     scout: scout,
-    reply_message: "Thank you for reaching out! I am very interested in Sakura Pharmacy's home-care rounds and weekends-off schedule. Let's schedule an initial conversation."
+    reply_message: "スカウトをありがとうございます！在宅医療と土日祝休みの体制にとても惹かれました。ぜひ初回面談の日程を調整させてください。"
   )
 end
 

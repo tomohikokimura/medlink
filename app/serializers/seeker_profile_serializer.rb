@@ -10,7 +10,7 @@ class SeekerProfileSerializer
       primary_occupation: profile.primary_occupation ? {
         id: profile.primary_occupation.id,
         slug: profile.primary_occupation.slug,
-        name: profile.primary_occupation.name,
+        name: MedicalConstants.occupation_name(profile.primary_occupation),
         category: profile.primary_occupation.category
       } : nil,
       headline: profile.headline,
@@ -19,6 +19,7 @@ class SeekerProfileSerializer
       licenses: profile.licenses,
       work_history: profile.work_history,
       preferred_prefectures: profile.preferred_prefectures,
+      preferred_prefecture_labels: profile.preferred_prefectures.map { |p| MedicalConstants.prefecture_label(p) },
       preferred_employment_types: profile.preferred_employment_types,
       desired_salary_min: profile.desired_salary_min,
       scoutable: profile.scoutable,

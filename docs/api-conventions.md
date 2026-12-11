@@ -2,6 +2,13 @@
 
 All application endpoints live under `/api/v1/*` and speak JSON exclusively (`Accept: application/json`).
 
+## Localization (`X-Locale`)
+
+- **Default Locale**: `ja` (Japanese).
+- Clients may send `X-Locale: ja` or `X-Locale: en` (aliases `jp`/`jn` normalize to `ja`) or `?locale=ja|en`.
+- `PATCH /api/v1/session` persists `{ locale: "ja" | "en" }` on the signed-in user record.
+- `GET /api/v1/meta` caches per locale in Redis (`medlink:platform_stats:v2:<locale>`) and returns localized `occupations`, `prefectures`, `facility_types`, `employment_types`, and `feature_tags`.
+
 ## Authentication & CSRF
 
 - **Mechanism**: Rails session cookies (`credentials: "include"` in `fetch`).

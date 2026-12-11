@@ -79,8 +79,9 @@ Read the relevant folder-level `README.md` before modifying files in that subtre
 3. **Session-Cookie + CSRF Protection**:
    - Authentication uses Rails HTTP-only session cookies (`session[:user_id]`) with `protect_from_forgery with: :exception`.
    - Every API response refreshes the `X-CSRF-Token` header; `frontend/src/api/client.ts` captures and replays it on all mutating requests. Do NOT store auth secrets in `localStorage`.
-4. **Type Parity Between Backend Serializers & Frontend Types**:
+4. **Type Parity & i18n Parity**:
    - Whenever you add or modify a field in `app/serializers/*`, update the matching TypeScript interface in `frontend/src/types/models.ts` in the same change.
+   - **Primary locale is Japanese (`ja`)** (`config/locales/ja.yml`, `frontend/src/i18n/ja.ts`). Every new user-facing string MUST be added to both `ja` and `en` dictionaries; never hardcode untranslated UI text in JSX or controllers.
 5. **Thin Controllers, Fat Services**:
    - Multi-model transactional mutations (e.g., applying + opening a conversation, accepting a scout + creating an application + opening a conversation) MUST live in `app/services/` wrapped in `ActiveRecord::Base.transaction`.
 6. **Redis & Heroku TLS Safety**:

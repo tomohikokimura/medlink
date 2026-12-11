@@ -6,7 +6,7 @@ module Api
 
         def show
           facility = current_facility
-          return render json: { error: "No facility associated with account" }, status: :not_found unless facility
+          return render json: { error: I18n.t("medlink.errors.facility_not_found") }, status: :not_found unless facility
 
           jobs = facility.job_postings
           applications = facility.applications.includes(:user, :conversation, job_posting: %i[facility occupation]).recent
