@@ -1,0 +1,50 @@
+{
+  "name": "MedLink",
+  "description": "Medical & healthcare job posting and scout matching platform (Job Medley clone) built with Rails, React + TypeScript, PostgreSQL, and Redis.",
+  "keywords": ["medical", "healthcare", "jobs", "rails", "react", "typescript", "postgres", "redis", "sidekiq"],
+  "stack": "heroku-24",
+  "buildpacks": [
+    { "url": "heroku/nodejs" },
+    { "url": "heroku/ruby" }
+  ],
+  "addons": [
+    { "plan": "heroku-postgresql:essential-0" },
+    { "plan": "heroku-redis:mini" }
+  ],
+  "env": {
+    "RAILS_ENV": {
+      "value": "production"
+    },
+    "RACK_ENV": {
+      "value": "production"
+    },
+    "RAILS_LOG_TO_STDOUT": {
+      "value": "enabled"
+    },
+    "RAILS_SERVE_STATIC_FILES": {
+      "value": "enabled"
+    },
+    "SECRET_KEY_BASE": {
+      "generator": "secret"
+    },
+    "WEB_CONCURRENCY": {
+      "value": "2"
+    },
+    "RAILS_MAX_THREADS": {
+      "value": "5"
+    },
+    "SIDEKIQ_CONCURRENCY": {
+      "value": "5"
+    }
+  },
+  "formation": {
+    "web": {
+      "quantity": 1,
+      "size": "basic"
+    },
+    "worker": {
+      "quantity": 1,
+      "size": "basic"
+    }
+  }
+}

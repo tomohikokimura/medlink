@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Ensure Homebrew Ruby (macOS Apple Silicon / Intel) is prioritized over system Ruby 2.6
+if [ -d "/opt/homebrew/opt/ruby/bin" ]; then
+  export PATH="/opt/homebrew/opt/ruby/bin:/opt/homebrew/lib/ruby/gems/4.0.0/bin:$PATH"
+elif [ -d "/usr/local/opt/ruby/bin" ]; then
+  export PATH="/usr/local/opt/ruby/bin:$PATH"
+fi
+
+echo "==> Checking PostgreSQL..."
+if command -v pg_isready >/dev/null 2>&1; then
+  pg_isready -q || { echo "PostgreSQL is not running. Start it with: brew services start postgresql@18"; exit 1; }
+fi
+
+echo "==> Checking Redis..."
+if command -v redis-cli >/dev/null 2>&1; then
+  redis-cli ping >/dev/null 2>&1 || { echo "Redis is not running. Start it with: brew services start redis"; exit 1; }
+fi
+
+echo "==> Starting MedLink development environment (Rails :3000, Sidekiq, Vite :5173)..."
+echo "    Open http://localhost:5173 in your browser."
+exec bundle exec foreman start -f Procfile.dev "$@"

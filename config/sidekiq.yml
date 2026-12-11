@@ -1,0 +1,6 @@
+:concurrency: <%= ENV.fetch("SIDEKIQ_CONCURRENCY", 5) %>
+:queues:
+  - [notifications, 3]
+  - [default, 2]
+  - [matching, 2]
+  - [analytics, 1]
