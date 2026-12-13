@@ -26,7 +26,7 @@ gem "bootsnap", require: false
 group :development, :test do
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"
   gem "dotenv-rails", "~> 3.1"
-  gem "rspec-rails", "~> 7.1"
+  gem "rspec-rails", "~> 8.1"
   gem "factory_bot_rails", "~> 6.4"
   gem "bundler-audit", require: false
   gem "brakeman", require: false
