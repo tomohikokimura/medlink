@@ -15,7 +15,7 @@ gem "connection_pool", "~> 2.4"
 gem "sidekiq", "~> 7.3"
 
 # CORS support for local Vite dev / optional decoupled clients
-gem "rack-cors", "~> 2.0"
+gem "rack-cors", "~> 3.0"
 
 # Windows does not include zoneinfo files
 gem "tzinfo-data", platforms: %i[ windows jruby ]
