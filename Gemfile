@@ -10,7 +10,7 @@ gem "puma", ">= 6.0"
 gem "bcrypt", "~> 3.1.7"
 
 # Redis cache, Action Cable, and Sidekiq background processing
-gem "redis", "~> 5.3"
+gem "redis", "~> 6.1"
 gem "connection_pool", "~> 2.4"
 gem "sidekiq", "~> 7.3"
 
