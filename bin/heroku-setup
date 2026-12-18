@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Configure an existing Heroku app (already linked to GitHub) for MedLink deploys.
+# Usage: ./bin/heroku-setup <heroku-app-name> [--seed-demo]
+
+if [ $# -lt 1 ]; then
+  echo "Usage: $0 <heroku-app-name> [--seed-demo]"
+  exit 1
+fi
+
+APP_NAME="$1"
+SEED_DEMO="false"
+if [ "${2:-}" = "--seed-demo" ]; then
+  SEED_DEMO="true"
+fi
+
+echo "==> Configuring buildpacks on Heroku app '${APP_NAME}' (heroku/nodejs -> heroku/ruby)..."
+heroku buildpacks:clear -a "${APP_NAME}"
+heroku buildpacks:add --index 1 heroku/nodejs -a "${APP_NAME}"
+heroku buildpacks:add --index 2 heroku/ruby -a "${APP_NAME}"
+
+echo "==> Checking existing config vars on '${APP_NAME}'..."
+EXISTING_SECRET=$(heroku config:get SECRET_KEY_BASE -a "${APP_NAME}" || true)
+APP_WEB_URL=$(heroku apps:info -a "${APP_NAME}" --json | node -e "const d = JSON.parse(require('fs').readFileSync(0,'utf8')); console.log(new URL(d.app.web_url).host)")
+
+CONFIG_ARGS=(
+  "RAILS_ENV=production"
+  "RACK_ENV=production"
+  "NPM_CONFIG_PRODUCTION=false"
+  "RAILS_SERVE_STATIC_FILES=enabled"
+  "RAILS_LOG_TO_STDOUT=enabled"
+  "WEB_CONCURRENCY=2"
+  "RAILS_MAX_THREADS=5"
+  "SIDEKIQ_CONCURRENCY=5"
+  "APP_HOST=${APP_WEB_URL}"
+  "SEED_DEMO_DATA=${SEED_DEMO}"
+)
+
+if [ -z "${EXISTING_SECRET}" ]; then
+  NEW_SECRET=$(node -e "console.log(require('crypto').randomBytes(64).toString('hex'))")
+  CONFIG_ARGS+=("SECRET_KEY_BASE=${NEW_SECRET}")
+fi
+
+echo "==> Setting Heroku config vars..."
+heroku config:set "${CONFIG_ARGS[@]}" -a "${APP_NAME}"
+
+echo "==> Current buildpacks:"
+heroku buildpacks -a "${APP_NAME}"
+
+echo ""
+echo "Done! Next steps:"
+echo "  1. Push your branch to GitHub (e.g. git push origin main)"
+echo "  2. In Heroku Dashboard -> Deploy -> GitHub, deploy the branch (or enable Automatic Deploys)"
+echo "  3. Optionally start the Sidekiq worker dyno: heroku ps:scale worker=1 -a ${APP_NAME}"
+echo "  4. Verify: curl https://${APP_WEB_URL}/api/v1/health"

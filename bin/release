@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+echo "==> [Heroku Release] Running database migrations..."
+bundle exec rails db:migrate
+
+echo "==> [Heroku Release] Ensuring medical occupations taxonomy exists..."
+bundle exec rails medlink:seed_taxonomy
+
+if [ "${SEED_DEMO_DATA:-false}" = "true" ]; then
+  echo "==> [Heroku Release] SEED_DEMO_DATA=true detected — running idempotent demo seeds..."
+  bundle exec rails db:seed
+fi
+
+echo "==> [Heroku Release] Complete."

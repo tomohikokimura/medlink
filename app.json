@@ -18,6 +18,10 @@
     "RACK_ENV": {
       "value": "production"
     },
+    "NPM_CONFIG_PRODUCTION": {
+      "description": "Keep devDependencies (Vite, TypeScript, Tailwind) installed during Heroku Node.js build",
+      "value": "false"
+    },
     "RAILS_LOG_TO_STDOUT": {
       "value": "enabled"
     },
@@ -26,6 +30,11 @@
     },
     "SECRET_KEY_BASE": {
       "generator": "secret"
+    },
+    "SEED_DEMO_DATA": {
+      "description": "Set to 'true' on staging/dev apps to automatically seed demo medical facilities, jobs, and accounts during release",
+      "value": "false",
+      "required": false
     },
     "WEB_CONCURRENCY": {
       "value": "2"
